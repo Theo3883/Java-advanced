@@ -1,6 +1,6 @@
-package org.vros.application.service;
+package org.vros.delivery.api;
 
-import org.vros.domain.model.Delivery;
+import org.vros.delivery.api.Delivery;
 
 import java.time.LocalDateTime;
 import java.util.List;

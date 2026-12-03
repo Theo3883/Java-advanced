@@ -1,4 +1,4 @@
-package org.vros.domain.model;
+package org.vros.delivery.api;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

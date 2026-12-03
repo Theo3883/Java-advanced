@@ -5,7 +5,7 @@ import org.vros.customer.api.Customer;
 import org.vros.fleet.api.Driver;
 import org.vros.fleet.api.Vehicle;
 import org.vros.customer.api.CustomerService;
-import org.vros.application.service.DeliveryService;
+import org.vros.delivery.api.DeliveryService;
 import org.vros.fleet.api.DriverService;
 import org.vros.fleet.api.VehicleService;
 

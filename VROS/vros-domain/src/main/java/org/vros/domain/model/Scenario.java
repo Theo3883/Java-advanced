@@ -1,6 +1,7 @@
 package org.vros.domain.model;
 
 import lombok.*;
+import org.vros.delivery.api.Delivery;
 import org.vros.fleet.api.Vehicle;
 
 import java.util.HashSet;

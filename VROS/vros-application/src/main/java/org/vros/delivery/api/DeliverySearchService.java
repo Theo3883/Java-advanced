@@ -1,7 +1,7 @@
-package org.vros.application.service;
+package org.vros.delivery.api;
 
-import org.vros.domain.model.DeliveryCriteria;
-import org.vros.domain.model.Delivery;
+import org.vros.delivery.api.DeliveryCriteria;
+import org.vros.delivery.api.Delivery;
 
 import java.util.List;
 

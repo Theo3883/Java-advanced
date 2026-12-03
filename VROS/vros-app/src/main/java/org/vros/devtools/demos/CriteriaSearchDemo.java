@@ -1,9 +1,9 @@
 package org.vros.devtools.demos;
 
 import lombok.extern.slf4j.Slf4j;
-import org.vros.domain.model.DeliveryCriteria;
-import org.vros.domain.model.Delivery;
-import org.vros.application.service.DeliverySearchService;
+import org.vros.delivery.api.DeliveryCriteria;
+import org.vros.delivery.api.Delivery;
+import org.vros.delivery.api.DeliverySearchService;
 
 import java.time.LocalDate;
 import java.util.List;

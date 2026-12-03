@@ -1,9 +1,9 @@
-package org.vros.application.impl;
+package org.vros.delivery.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.DeliveryService;
-import org.vros.domain.model.Delivery;
-import org.vros.domain.port.DeliveryRepository;
+import org.vros.delivery.api.DeliveryService;
+import org.vros.delivery.api.Delivery;
+import org.vros.delivery.internal.port.DeliveryRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;

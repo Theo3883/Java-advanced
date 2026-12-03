@@ -6,6 +6,7 @@ import org.vros.api.dto.response.ScenarioResponse;
 import org.vros.api.dto.response.VehicleResponse;
 import org.vros.domain.model.*;
 import org.vros.customer.api.Customer;
+import org.vros.delivery.api.Delivery;
 import org.vros.fleet.api.Depot;
 import org.vros.fleet.api.Driver;
 import org.vros.fleet.api.Vehicle;

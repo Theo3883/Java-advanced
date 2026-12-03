@@ -1,10 +1,10 @@
-package org.vros.application.impl;
+package org.vros.delivery.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.DeliverySearchService;
-import org.vros.domain.model.Delivery;
-import org.vros.domain.model.DeliveryCriteria;
-import org.vros.domain.port.DeliverySearchPort;
+import org.vros.delivery.api.DeliverySearchService;
+import org.vros.delivery.api.Delivery;
+import org.vros.delivery.api.DeliveryCriteria;
+import org.vros.delivery.internal.port.DeliverySearchPort;
 
 import java.util.List;
 
