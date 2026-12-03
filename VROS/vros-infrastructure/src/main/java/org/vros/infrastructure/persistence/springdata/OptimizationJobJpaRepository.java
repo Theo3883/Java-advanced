@@ -4,7 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.vros.domain.model.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationJobStatus;
 import org.vros.infrastructure.persistence.entity.OptimizationJobEntity;
 
 import java.time.Instant;

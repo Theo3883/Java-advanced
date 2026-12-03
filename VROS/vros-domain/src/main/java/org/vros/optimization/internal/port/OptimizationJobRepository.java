@@ -1,8 +1,8 @@
-package org.vros.domain.port;
+package org.vros.optimization.internal.port;
 
-import org.vros.domain.model.OptimizationJob;
-import org.vros.domain.model.OptimizationJobStatus;
-import org.vros.domain.model.OptimizationSolution;
+import org.vros.optimization.api.OptimizationJob;
+import org.vros.optimization.api.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationSolution;
 
 import java.time.Instant;
 import java.util.List;

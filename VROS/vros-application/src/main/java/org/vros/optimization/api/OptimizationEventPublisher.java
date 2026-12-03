@@ -1,4 +1,4 @@
-package org.vros.application.port;
+package org.vros.optimization.api;
 
 import org.vros.contracts.optimization.OptimizationRequestEvent;
 

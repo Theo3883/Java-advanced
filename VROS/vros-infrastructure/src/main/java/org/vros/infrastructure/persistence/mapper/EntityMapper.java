@@ -1,6 +1,5 @@
 package org.vros.infrastructure.persistence.mapper;
 
-import org.vros.domain.model.*;
 import org.vros.customer.api.Customer;
 import org.vros.delivery.api.Delivery;
 import org.vros.fleet.api.Depot;

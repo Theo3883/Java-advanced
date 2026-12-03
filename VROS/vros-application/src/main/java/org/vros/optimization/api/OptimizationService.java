@@ -1,11 +1,11 @@
-package org.vros.application.service;
+package org.vros.optimization.api;
 
 import org.vros.contracts.optimization.OptimizationAckEvent;
 import org.vros.contracts.optimization.OptimizationProgressEvent;
 import org.vros.contracts.optimization.OptimizationResultEvent;
-import org.vros.domain.model.OptimizationJob;
-import org.vros.domain.model.OptimizationJobStatus;
-import org.vros.domain.model.OptimizationSolution;
+import org.vros.optimization.api.OptimizationJob;
+import org.vros.optimization.api.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationSolution;
 
 import java.util.List;
 import java.util.UUID;

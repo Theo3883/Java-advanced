@@ -2,7 +2,7 @@ package org.vros.api.dto.response;
 
 import lombok.Builder;
 import lombok.Data;
-import org.vros.domain.model.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationJobStatus;
 
 import java.time.Instant;
 import java.util.UUID;

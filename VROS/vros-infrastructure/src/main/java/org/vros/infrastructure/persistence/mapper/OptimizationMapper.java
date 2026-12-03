@@ -3,9 +3,9 @@ package org.vros.infrastructure.persistence.mapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.vros.domain.model.OptimizationJob;
-import org.vros.domain.model.OptimizationRoute;
-import org.vros.domain.model.OptimizationSolution;
+import org.vros.optimization.api.OptimizationJob;
+import org.vros.optimization.api.OptimizationRoute;
+import org.vros.optimization.api.OptimizationSolution;
 import org.vros.infrastructure.persistence.entity.OptimizationJobEntity;
 import org.vros.infrastructure.persistence.entity.OptimizationSolutionEntity;
 

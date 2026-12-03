@@ -1,6 +1,6 @@
-package org.vros.domain.port;
+package org.vros.optimization.internal.port;
 
-import org.vros.domain.model.OptimizationProblem;
+import org.vros.optimization.api.OptimizationProblem;
 
 import java.util.Optional;
 

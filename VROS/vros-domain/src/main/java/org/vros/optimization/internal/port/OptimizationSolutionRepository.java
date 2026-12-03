@@ -1,6 +1,6 @@
-package org.vros.domain.port;
+package org.vros.optimization.internal.port;
 
-import org.vros.domain.model.OptimizationSolution;
+import org.vros.optimization.api.OptimizationSolution;
 
 import java.util.Optional;
 import java.util.UUID;

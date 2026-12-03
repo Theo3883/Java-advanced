@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import org.vros.application.service.OptimizationService;
+import org.vros.optimization.api.OptimizationService;
 import org.vros.contracts.optimization.OptimizationProgressEvent;
 
 @Slf4j

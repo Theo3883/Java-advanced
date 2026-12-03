@@ -1,7 +1,7 @@
-package org.vros.application.port;
+package org.vros.optimization.api;
 
 import org.vros.contracts.optimization.OptimizationProgressEvent;
-import org.vros.domain.model.OptimizationJob;
+import org.vros.optimization.api.OptimizationJob;
 
 public interface OptimizationProgressNotifier {
 

@@ -1,4 +1,4 @@
-package org.vros.domain.model;
+package org.vros.optimization.api;
 
 import lombok.*;
 import org.vros.shared.model.Coordinates;

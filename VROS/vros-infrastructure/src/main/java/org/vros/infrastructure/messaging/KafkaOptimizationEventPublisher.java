@@ -3,7 +3,7 @@ package org.vros.infrastructure.messaging;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import org.vros.application.port.OptimizationEventPublisher;
+import org.vros.optimization.api.OptimizationEventPublisher;
 import org.vros.contracts.optimization.OptimizationRequestEvent;
 import org.vros.shared.exception.OptimizationSubmissionException;
 import org.vros.infrastructure.config.OptimizationKafkaProperties;
