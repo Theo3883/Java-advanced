@@ -2,11 +2,11 @@ package org.vros.api.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
-import org.vros.domain.exception.ConflictException;
-import org.vros.domain.exception.InvalidOptimizationProblemException;
-import org.vros.domain.exception.OptimizationJobNotReadyException;
-import org.vros.domain.exception.OptimizationSubmissionException;
-import org.vros.domain.exception.ResourceNotFoundException;
+import org.vros.shared.exception.ConflictException;
+import org.vros.shared.exception.InvalidOptimizationProblemException;
+import org.vros.shared.exception.OptimizationJobNotReadyException;
+import org.vros.shared.exception.OptimizationSubmissionException;
+import org.vros.shared.exception.ResourceNotFoundException;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

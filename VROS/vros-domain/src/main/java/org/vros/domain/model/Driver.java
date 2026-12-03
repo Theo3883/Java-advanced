@@ -1,6 +1,8 @@
 package org.vros.domain.model;
 
 import lombok.*;
+import org.vros.shared.model.Person;
+import org.vros.identity.api.User;
 
 @Getter
 @Setter

@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.vros.api.mapper.DtoMapper;
 import org.vros.api.dto.request.VehicleRequest;
 import org.vros.api.dto.response.VehicleResponse;
-import org.vros.domain.exception.ResourceNotFoundException;
+import org.vros.shared.exception.ResourceNotFoundException;
 import org.vros.domain.model.Depot;
 import org.vros.domain.model.Driver;
 import org.vros.domain.model.Vehicle;

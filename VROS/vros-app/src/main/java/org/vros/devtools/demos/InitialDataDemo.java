@@ -7,7 +7,7 @@ import org.vros.domain.model.Delivery;
 import org.vros.domain.model.Depot;
 import org.vros.domain.model.Driver;
 import org.vros.domain.model.Vehicle;
-import org.vros.domain.model.Coordinates;
+import org.vros.shared.model.Coordinates;
 import org.vros.application.service.CustomerService;
 import org.vros.application.service.DeliveryService;
 import org.vros.application.service.DepotService;

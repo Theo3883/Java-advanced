@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.vros.api.mapper.DtoMapper;
 import org.vros.api.dto.request.DeliveryRequest;
 import org.vros.api.dto.response.DeliveryResponse;
-import org.vros.domain.exception.ResourceNotFoundException;
+import org.vros.shared.exception.ResourceNotFoundException;
 import org.vros.domain.model.Customer;
 import org.vros.domain.model.Delivery;
 import org.vros.domain.model.Driver;

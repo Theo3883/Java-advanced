@@ -1,6 +1,5 @@
-package org.vros.domain.port;
+package org.vros.identity.api;
 
-import org.vros.domain.model.User;
 
 import java.util.Optional;
 

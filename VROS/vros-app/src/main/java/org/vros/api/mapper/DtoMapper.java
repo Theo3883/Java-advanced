@@ -5,6 +5,9 @@ import org.vros.api.dto.response.DeliveryResponse;
 import org.vros.api.dto.response.ScenarioResponse;
 import org.vros.api.dto.response.VehicleResponse;
 import org.vros.domain.model.*;
+import org.vros.identity.api.User;
+import org.vros.shared.model.Coordinates;
+import org.vros.shared.model.Person;
 
 import java.util.Set;
 import java.util.stream.Collectors;

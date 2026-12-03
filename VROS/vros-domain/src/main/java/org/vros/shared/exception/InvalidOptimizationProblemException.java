@@ -1,4 +1,4 @@
-package org.vros.domain.exception;
+package org.vros.shared.exception;
 
 public class InvalidOptimizationProblemException extends RuntimeException {
 

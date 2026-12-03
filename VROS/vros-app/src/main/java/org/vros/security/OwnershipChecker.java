@@ -11,7 +11,7 @@ import org.vros.application.service.VehicleService;
 import org.vros.domain.model.Customer;
 import org.vros.domain.model.Delivery;
 import org.vros.domain.model.Driver;
-import org.vros.domain.model.User;
+import org.vros.identity.api.User;
 import org.vros.domain.model.Vehicle;
 import org.vros.domain.port.ScenarioRepository;
 

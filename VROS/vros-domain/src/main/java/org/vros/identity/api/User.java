@@ -1,4 +1,4 @@
-package org.vros.domain.model;
+package org.vros.identity.api;
 
 import lombok.*;
 

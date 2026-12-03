@@ -1,6 +1,9 @@
 package org.vros.domain.model;
 
 import lombok.*;
+import org.vros.shared.model.Person;
+import org.vros.shared.model.Coordinates;
+import org.vros.identity.api.User;
 
 import java.util.ArrayList;
 import java.util.List;

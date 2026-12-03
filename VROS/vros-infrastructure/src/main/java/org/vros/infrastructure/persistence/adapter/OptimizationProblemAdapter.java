@@ -4,7 +4,7 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.vros.domain.model.Coordinates;
+import org.vros.shared.model.Coordinates;
 import org.vros.domain.model.OptimizationProblem;
 import org.vros.domain.model.ProblemDelivery;
 import org.vros.domain.model.ProblemVehicle;

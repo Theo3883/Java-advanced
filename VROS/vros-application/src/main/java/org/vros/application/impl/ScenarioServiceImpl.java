@@ -2,7 +2,7 @@ package org.vros.application.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.vros.application.service.ScenarioService;
-import org.vros.domain.exception.ResourceNotFoundException;
+import org.vros.shared.exception.ResourceNotFoundException;
 import org.vros.domain.model.Scenario;
 import org.vros.domain.port.ScenarioRepository;
 

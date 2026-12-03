@@ -1,4 +1,4 @@
-package org.vros.domain.model;
+package org.vros.shared.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

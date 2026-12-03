@@ -5,7 +5,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import org.vros.application.port.OptimizationEventPublisher;
 import org.vros.contracts.optimization.OptimizationRequestEvent;
-import org.vros.domain.exception.OptimizationSubmissionException;
+import org.vros.shared.exception.OptimizationSubmissionException;
 import org.vros.infrastructure.config.OptimizationKafkaProperties;
 
 import java.util.concurrent.TimeUnit;

@@ -9,8 +9,8 @@ import org.vros.application.service.CustomerService;
 import org.vros.application.service.DriverService;
 import org.vros.domain.model.Customer;
 import org.vros.domain.model.Driver;
-import org.vros.domain.model.User;
-import org.vros.domain.port.UserRepository;
+import org.vros.identity.api.User;
+import org.vros.identity.api.UserRepository;
 
 import java.time.Instant;
 
