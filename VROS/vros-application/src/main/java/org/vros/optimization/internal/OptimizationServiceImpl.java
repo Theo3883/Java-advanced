@@ -1,6 +1,7 @@
 package org.vros.optimization.internal;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.vros.optimization.api.OptimizationEventPublisher;
 import org.vros.optimization.api.OptimizationProgressNotifier;
 import org.vros.optimization.api.OptimizationService;
@@ -36,6 +37,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RequiredArgsConstructor
+@Service
 public class OptimizationServiceImpl implements OptimizationService {
 
     private final OptimizationJobRepository jobRepository;

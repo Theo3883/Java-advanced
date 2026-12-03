@@ -1,6 +1,7 @@
 package org.vros.customer.internal;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.vros.customer.api.CustomerService;
 import org.vros.customer.api.Customer;
 import org.vros.customer.internal.port.CustomerRepository;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
+@Service
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;

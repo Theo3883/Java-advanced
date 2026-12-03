@@ -1,6 +1,7 @@
 package org.vros.fleet.internal;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.vros.fleet.api.VehicleService;
 import org.vros.fleet.api.Vehicle;
 import org.vros.fleet.internal.port.VehicleRepository;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
+@Service
 public class VehicleServiceImpl implements VehicleService {
 
     private final VehicleRepository vehicleRepository;

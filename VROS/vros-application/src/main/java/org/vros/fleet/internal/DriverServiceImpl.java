@@ -1,6 +1,7 @@
 package org.vros.fleet.internal;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.vros.fleet.api.DriverService;
 import org.vros.fleet.api.Driver;
 import org.vros.fleet.internal.port.DriverRepository;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
+@Service
 public class DriverServiceImpl implements DriverService {
 
     private final DriverRepository driverRepository;

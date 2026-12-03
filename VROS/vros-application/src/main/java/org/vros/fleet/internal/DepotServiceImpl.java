@@ -1,6 +1,7 @@
 package org.vros.fleet.internal;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.vros.fleet.api.DepotService;
 import org.vros.fleet.api.Depot;
 import org.vros.fleet.internal.port.DepotRepository;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RequiredArgsConstructor
+@Service
 public class DepotServiceImpl implements DepotService {
 
     private final DepotRepository depotRepository;
