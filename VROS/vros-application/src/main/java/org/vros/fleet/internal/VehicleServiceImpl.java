@@ -1,9 +1,9 @@
-package org.vros.application.impl;
+package org.vros.fleet.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.VehicleService;
-import org.vros.domain.model.Vehicle;
-import org.vros.domain.port.VehicleRepository;
+import org.vros.fleet.api.VehicleService;
+import org.vros.fleet.api.Vehicle;
+import org.vros.fleet.internal.port.VehicleRepository;
 
 import java.util.List;
 import java.util.Optional;

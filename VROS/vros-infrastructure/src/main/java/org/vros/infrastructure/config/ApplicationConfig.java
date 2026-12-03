@@ -10,6 +10,15 @@ import org.vros.customer.internal.port.CustomerRepository;
 import org.vros.contracts.optimization.OptimizationProgressEvent;
 import org.vros.domain.model.OptimizationJob;
 import org.vros.domain.port.*;
+import org.vros.fleet.api.DepotService;
+import org.vros.fleet.api.DriverService;
+import org.vros.fleet.api.VehicleService;
+import org.vros.fleet.internal.DepotServiceImpl;
+import org.vros.fleet.internal.DriverServiceImpl;
+import org.vros.fleet.internal.VehicleServiceImpl;
+import org.vros.fleet.internal.port.DepotRepository;
+import org.vros.fleet.internal.port.DriverRepository;
+import org.vros.fleet.internal.port.VehicleRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

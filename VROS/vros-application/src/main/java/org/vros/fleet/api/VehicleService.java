@@ -1,6 +1,6 @@
-package org.vros.application.service;
+package org.vros.fleet.api;
 
-import org.vros.domain.model.Vehicle;
+import org.vros.fleet.api.Vehicle;
 
 import java.util.List;
 import java.util.Optional;

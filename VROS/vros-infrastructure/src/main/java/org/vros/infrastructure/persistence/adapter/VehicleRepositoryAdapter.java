@@ -1,8 +1,8 @@
 package org.vros.infrastructure.persistence.adapter;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.domain.model.Vehicle;
-import org.vros.domain.port.VehicleRepository;
+import org.vros.fleet.api.Vehicle;
+import org.vros.fleet.internal.port.VehicleRepository;
 import org.vros.infrastructure.persistence.mapper.EntityMapper;
 import org.vros.infrastructure.persistence.springdata.VehicleJpaRepository;
 import org.springframework.cache.annotation.CacheEvict;

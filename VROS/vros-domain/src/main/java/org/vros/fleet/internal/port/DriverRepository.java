@@ -1,6 +1,6 @@
-package org.vros.domain.port;
+package org.vros.fleet.internal.port;
 
-import org.vros.domain.model.Driver;
+import org.vros.fleet.api.Driver;
 
 import java.util.List;
 import java.util.Optional;

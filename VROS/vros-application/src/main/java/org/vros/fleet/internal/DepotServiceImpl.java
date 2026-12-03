@@ -1,9 +1,9 @@
-package org.vros.application.impl;
+package org.vros.fleet.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.DepotService;
-import org.vros.domain.model.Depot;
-import org.vros.domain.port.DepotRepository;
+import org.vros.fleet.api.DepotService;
+import org.vros.fleet.api.Depot;
+import org.vros.fleet.internal.port.DepotRepository;
 
 import java.util.List;
 import java.util.Optional;

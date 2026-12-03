@@ -2,6 +2,7 @@ package org.vros.domain.model;
 
 import lombok.*;
 import org.vros.customer.api.Customer;
+import org.vros.fleet.api.Driver;
 
 import java.time.LocalDateTime;
 

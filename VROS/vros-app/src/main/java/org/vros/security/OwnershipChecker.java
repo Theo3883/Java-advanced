@@ -6,13 +6,13 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.vros.customer.api.CustomerService;
 import org.vros.application.service.DeliveryService;
-import org.vros.application.service.DriverService;
-import org.vros.application.service.VehicleService;
+import org.vros.fleet.api.DriverService;
+import org.vros.fleet.api.VehicleService;
 import org.vros.customer.api.Customer;
 import org.vros.domain.model.Delivery;
-import org.vros.domain.model.Driver;
+import org.vros.fleet.api.Driver;
 import org.vros.identity.api.User;
-import org.vros.domain.model.Vehicle;
+import org.vros.fleet.api.Vehicle;
 import org.vros.domain.port.ScenarioRepository;
 
 import java.util.Objects;
