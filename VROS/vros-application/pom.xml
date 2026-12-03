@@ -24,6 +24,12 @@
             <artifactId>vros-domain</artifactId>
         </dependency>
 
+        <!-- Spring Modulith annotations for package-level module descriptors -->
+        <dependency>
+            <groupId>org.springframework.modulith</groupId>
+            <artifactId>spring-modulith-api</artifactId>
+        </dependency>
+
         <!-- External -->
         <dependency>
             <groupId>org.projectlombok</groupId>
