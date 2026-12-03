@@ -17,9 +17,6 @@ public interface CustomerJpaRepository extends JpaRepository<CustomerEntity, Lon
 
     List<CustomerEntity> findByNameContainingIgnoreCase(String keyword);
 
-    @Query("SELECT c FROM CustomerEntity c LEFT JOIN FETCH c.deliveries WHERE c.id = :id")
-    Optional<CustomerEntity> findByIdWithDeliveries(Long id);
-
     @Modifying
     @Transactional
     @Query("UPDATE CustomerEntity c SET c.address = :address WHERE c.id = :id")

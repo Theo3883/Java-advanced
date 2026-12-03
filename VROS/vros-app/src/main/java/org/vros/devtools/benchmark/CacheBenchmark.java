@@ -1,7 +1,7 @@
 package org.vros.devtools.benchmark;
 
 import org.vros.VrosApplication;
-import org.vros.application.service.CustomerService;
+import org.vros.customer.api.CustomerService;
 import org.vros.application.service.DeliveryService;
 import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.Blackhole;

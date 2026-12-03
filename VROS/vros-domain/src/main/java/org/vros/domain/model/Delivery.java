@@ -1,6 +1,7 @@
 package org.vros.domain.model;
 
 import lombok.*;
+import org.vros.customer.api.Customer;
 
 import java.time.LocalDateTime;
 

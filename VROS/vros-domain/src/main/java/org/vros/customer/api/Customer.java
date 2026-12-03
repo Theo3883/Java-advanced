@@ -1,23 +1,19 @@
-package org.vros.domain.model;
+package org.vros.customer.api;
 
 import lombok.*;
 import org.vros.shared.model.Person;
 import org.vros.shared.model.Coordinates;
 import org.vros.identity.api.User;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Getter
 @Setter
 @NoArgsConstructor
-@ToString(exclude = {"deliveries", "user"})
+@ToString(exclude = "user")
 public class Customer extends Person {
 
     private Long id;
     private String address;
     private Coordinates coordinates;
-    private List<Delivery> deliveries = new ArrayList<>();
     /** Keycloak-backed identity linked to this customer profile (may be null until first login). */
     private User user;
 
@@ -26,6 +22,5 @@ public class Customer extends Person {
         super(name, email, phone);
         this.address = address;
         this.coordinates = coordinates;
-        this.deliveries = new ArrayList<>();
     }
 }

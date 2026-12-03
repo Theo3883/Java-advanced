@@ -1,9 +1,9 @@
-package org.vros.application.impl;
+package org.vros.customer.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.CustomerService;
-import org.vros.domain.model.Customer;
-import org.vros.domain.port.CustomerRepository;
+import org.vros.customer.api.CustomerService;
+import org.vros.customer.api.Customer;
+import org.vros.customer.internal.port.CustomerRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,11 +36,6 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public List<Customer> searchByName(String keyword) {
         return customerRepository.findByNameContainingIgnoreCase(keyword);
-    }
-
-    @Override
-    public Optional<Customer> findByIdWithDeliveries(Long id) {
-        return customerRepository.findByIdWithDeliveries(id);
     }
 
     @Override

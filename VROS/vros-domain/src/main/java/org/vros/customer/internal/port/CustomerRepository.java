@@ -1,17 +1,17 @@
-package org.vros.application.service;
+package org.vros.customer.internal.port;
 
-import org.vros.domain.model.Customer;
+import org.vros.customer.api.Customer;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface CustomerService {
+public interface CustomerRepository {
+
     Customer save(Customer customer);
     List<Customer> findAll();
     Optional<Customer> findById(Long id);
     Optional<Customer> findByEmail(String email);
-    List<Customer> searchByName(String keyword);
-    Optional<Customer> findByIdWithDeliveries(Long id);
+    List<Customer> findByNameContainingIgnoreCase(String keyword);
     int updateAddress(Long id, String address);
     void deleteById(Long id);
 }

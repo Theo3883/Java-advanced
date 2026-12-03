@@ -7,7 +7,7 @@ import org.vros.devtools.demos.CriteriaSearchDemo;
 import org.vros.devtools.demos.InitialDataDemo;
 import org.vros.devtools.demos.JmhBenchmarkDemo;
 import org.vros.devtools.demos.ServiceQueriesDemo;
-import org.vros.application.service.CustomerService;
+import org.vros.customer.api.CustomerService;
 import org.vros.application.service.DeliverySearchService;
 import org.vros.application.service.DeliveryService;
 import org.vros.application.service.DepotService;

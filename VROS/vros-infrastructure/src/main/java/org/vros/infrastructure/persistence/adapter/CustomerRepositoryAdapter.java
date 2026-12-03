@@ -1,8 +1,8 @@
 package org.vros.infrastructure.persistence.adapter;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.domain.model.Customer;
-import org.vros.domain.port.CustomerRepository;
+import org.vros.customer.api.Customer;
+import org.vros.customer.internal.port.CustomerRepository;
 import org.vros.infrastructure.persistence.entity.CustomerEntity;
 import org.vros.infrastructure.persistence.mapper.EntityMapper;
 import org.vros.infrastructure.persistence.springdata.CustomerJpaRepository;
@@ -48,11 +48,6 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     @Override
     public List<Customer> findByNameContainingIgnoreCase(String keyword) {
         return EntityMapper.toCustomerDomainList(jpaRepo.findByNameContainingIgnoreCase(keyword));
-    }
-
-    @Override
-    public Optional<Customer> findByIdWithDeliveries(Long id) {
-        return jpaRepo.findByIdWithDeliveries(id).map(EntityMapper::toDomainWithDeliveries);
     }
 
     @Override
