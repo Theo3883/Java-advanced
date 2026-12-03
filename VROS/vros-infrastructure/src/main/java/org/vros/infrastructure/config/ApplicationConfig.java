@@ -25,6 +25,9 @@ import org.vros.fleet.internal.VehicleServiceImpl;
 import org.vros.fleet.internal.port.DepotRepository;
 import org.vros.fleet.internal.port.DriverRepository;
 import org.vros.fleet.internal.port.VehicleRepository;
+import org.vros.scenario.api.ScenarioService;
+import org.vros.scenario.internal.ScenarioServiceImpl;
+import org.vros.scenario.internal.port.ScenarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

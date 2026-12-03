@@ -1,10 +1,10 @@
-package org.vros.application.impl;
+package org.vros.scenario.internal;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.application.service.ScenarioService;
+import org.vros.scenario.api.ScenarioService;
 import org.vros.shared.exception.ResourceNotFoundException;
-import org.vros.domain.model.Scenario;
-import org.vros.domain.port.ScenarioRepository;
+import org.vros.scenario.api.Scenario;
+import org.vros.scenario.internal.port.ScenarioRepository;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,8 +1,8 @@
 package org.vros.infrastructure.persistence.adapter;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.domain.model.Scenario;
-import org.vros.domain.port.ScenarioRepository;
+import org.vros.scenario.api.Scenario;
+import org.vros.scenario.internal.port.ScenarioRepository;
 import org.vros.infrastructure.persistence.mapper.EntityMapper;
 import org.vros.infrastructure.persistence.springdata.ScenarioJpaRepository;
 import org.springframework.stereotype.Repository;

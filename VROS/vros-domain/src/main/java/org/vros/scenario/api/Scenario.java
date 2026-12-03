@@ -1,4 +1,4 @@
-package org.vros.domain.model;
+package org.vros.scenario.api;
 
 import lombok.*;
 import org.vros.delivery.api.Delivery;

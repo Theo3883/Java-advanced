@@ -1,6 +1,6 @@
-package org.vros.domain.port;
+package org.vros.scenario.internal.port;
 
-import org.vros.domain.model.Scenario;
+import org.vros.scenario.api.Scenario;
 
 import java.util.List;
 import java.util.Optional;

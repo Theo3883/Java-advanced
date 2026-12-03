@@ -6,6 +6,7 @@ import org.vros.delivery.api.Delivery;
 import org.vros.fleet.api.Depot;
 import org.vros.fleet.api.Driver;
 import org.vros.fleet.api.Vehicle;
+import org.vros.scenario.api.Scenario;
 import org.vros.identity.api.User;
 import org.vros.shared.model.Coordinates;
 import org.vros.shared.model.Person;

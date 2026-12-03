@@ -13,7 +13,7 @@ import org.vros.delivery.api.Delivery;
 import org.vros.fleet.api.Driver;
 import org.vros.identity.api.User;
 import org.vros.fleet.api.Vehicle;
-import org.vros.domain.port.ScenarioRepository;
+import org.vros.scenario.internal.port.ScenarioRepository;
 
 import java.util.Objects;
 import java.util.Optional;
