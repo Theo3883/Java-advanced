@@ -1,0 +1,10 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`org.vros.delivery`
+|Spring components
+|_Services_
+
+* `o.v.d.api.DeliverySearchService` (via `o.v.d.internal.DeliverySearchServiceImpl`)
+* `o.v.d.api.DeliveryService` (via `o.v.d.internal.DeliveryServiceImpl`)
+|===

@@ -25,10 +25,13 @@ exceptions). Cross-cutting technical packages (`api`, `security`, `infrastructur
    `api` (public) and `internal` (implementation) subpackages.
 4. Remove the `Customer -> Delivery` back-reference so the module graph stays acyclic.
 5. Add `@ApplicationModule(allowedDependencies = ...)` and `@NamedInterface("api")`.
-6. Publish `DeliveryAssignedEvent` from the delivery module and handle it in fleet.
+6. Publish `ScenarioCreatedEvent` from the scenario module and handle it in optimization.
+   (Publishing a delivery-assignment event from delivery to fleet would introduce a
+   `delivery -> fleet -> delivery` cycle, so the event flows in the opposite direction.)
 7. Persist the transactional event publication registry in the configured database.
 8. Add JUnit/ArchUnit tests, an `@ApplicationModuleTest`, and generated diagrams.
-9. Document the actual dependency graph, remaining coupling and improvements.
+9. Document the actual dependency graph, remaining coupling and improvements in
+   [`spring-modulith.md`](spring-modulith.md).
 
 ## Verification after every commit
 

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
  * ArchUnit rules enforcing the modular architecture:
@@ -84,6 +85,24 @@ class ArchitectureTest {
     void web_layer_should_not_depend_on_infrastructure() {
         ArchRule rule = noClasses().that().resideInAPackage("org.vros.api..")
                 .should().dependOnClassesThat().resideInAPackage("org.vros.infrastructure..");
+        rule.check(classes);
+    }
+
+    @Test
+    void business_modules_should_not_depend_on_technical_outer_layers() {
+        ArchRule rule = noClasses().that().resideInAnyPackage(BUSINESS_MODULES)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "org.vros.api..",
+                        "org.vros.devtools..",
+                        "org.vros.infrastructure..",
+                        "org.vros.security.."
+                );
+        rule.check(classes);
+    }
+
+    @Test
+    void top_level_packages_should_be_free_of_cycles() {
+        ArchRule rule = slices().matching("org.vros.(*)..").should().beFreeOfCycles();
         rule.check(classes);
     }
 }
