@@ -21,7 +21,7 @@ import java.util.concurrent.Future;
  * rate-limiter rejections can be observed even from a browser that limits parallel fetches.</p>
  */
 @RestController
-@RequestMapping(path = "/api/v1/distance", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = {"/api/v1/distance", "/api/v1/worker/distance"}, produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class DistanceClientController {
 

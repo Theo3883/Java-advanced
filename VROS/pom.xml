@@ -19,13 +19,17 @@
 
     <modules>
         <module>vros-contracts</module>
-        <module>vros-domain</module>
-        <module>vros-application</module>
-        <module>vros-infrastructure</module>
-        <module>vros-app</module>
+        <module>vros-platform</module>
+        <module>api-gateway</module>
+        <module>identity-service</module>
+        <module>customer-service</module>
+        <module>fleet-service</module>
+        <module>delivery-service</module>
+        <module>scenario-service</module>
+        <module>optimization-service</module>
+        <module>notification-service</module>
         <module>optimization-worker</module>
         <module>vros-distance-service</module>
-        <module>vros-delivery-request-service</module>
     </modules>
 
     <properties>
@@ -61,17 +65,7 @@
             </dependency>
             <dependency>
                 <groupId>org.vros</groupId>
-                <artifactId>vros-domain</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vros</groupId>
-                <artifactId>vros-application</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.vros</groupId>
-                <artifactId>vros-infrastructure</artifactId>
+                <artifactId>vros-platform</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

@@ -104,7 +104,7 @@
 <body>
 <header>
     <h1>VROS microservices &amp; resilience dashboard</h1>
-    <p>Distance service (8083) &middot; worker (8082) &middot; delivery requests (8084) &middot; monolith (8080). All calls are proxied through this page.</p>
+    <p>API gateway (8080) &middot; identity/customer/fleet/delivery/scenario/optimization services &middot; distance (8083) &middot; worker (8082). All calls are proxied through this page.</p>
 </header>
 <main>
     <section class="card full" style="margin-bottom:16px">
@@ -196,10 +196,22 @@
 
         <section class="card full">
             <h2>Actuator / Resilience4j metrics</h2>
-            <p class="hint">Reads selected Micrometer meters from the worker. Prometheus output is available at <code>/api/worker/actuator/prometheus</code>.</p>
+            <p class="hint">Reads selected Micrometer meters from the worker. Prometheus output is available at <code>/worker/actuator/prometheus</code>.</p>
             <button onclick="refreshMetrics()">Refresh metrics</button>
             <div class="spacer"></div>
             <div class="metrics" id="metricsGrid"></div>
+        </section>
+
+        <section class="card full">
+            <h2>End-to-end optimization</h2>
+            <p class="hint">Creates a depot, customer, vehicle, delivery and scenario through the gateway, then submits the scenario to the optimization service and polls the job.</p>
+            <div class="row">
+                <button class="primary" onclick="seedAndOptimize()">Seed demo data + optimize</button>
+                <button onclick="refreshDemoState()">Refresh last job</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="demoSummary" class="small">No demo run yet.</div>
+            <pre id="demoResult">No run yet.</pre>
         </section>
 
         <section class="card full">
@@ -223,10 +235,16 @@
 
 <script>
     const HEALTH = [
-        {name: 'vros-app', url: '/api/app/actuator/health'},
-        {name: 'optimization-worker', url: '/api/worker/actuator/health'},
-        {name: 'distance-service', url: '/api/distance-service/actuator/health'},
-        {name: 'delivery-request-service', url: '/api/delivery/actuator/health'},
+        {name: 'api-gateway', url: '/health/gateway'},
+        {name: 'identity-service', url: '/health/identity'},
+        {name: 'customer-service', url: '/health/customer'},
+        {name: 'fleet-service', url: '/health/fleet'},
+        {name: 'delivery-service', url: '/health/delivery'},
+        {name: 'scenario-service', url: '/health/scenario'},
+        {name: 'optimization-service', url: '/health/optimization'},
+        {name: 'optimization-worker', url: '/health/worker'},
+        {name: 'distance-service', url: '/health/distance'},
+        {name: 'notification-service', url: '/health/notification'},
         {name: 'demo-ui', url: '/'}
     ];
 
@@ -288,7 +306,7 @@
                 toLat: document.getElementById('toLat').value,
                 toLng: document.getElementById('toLng').value
             });
-            const result = await call('/api/distance-service/api/v1/distance?' + params);
+            const result = await call('/api/v1/distance?' + params);
             pretty('distanceResult', result);
         } catch (e) {
             showError('distanceError', e);
@@ -305,7 +323,7 @@
                 toLat: document.getElementById('toLat').value,
                 toLng: document.getElementById('toLng').value
             });
-            const result = await call('/api/worker/api/v1/distance/estimate?' + params);
+            const result = await call('/api/v1/worker/distance/estimate?' + params);
             pretty('distanceResult', result);
             refreshWorkerStatus();
         } catch (e) {
@@ -317,7 +335,7 @@
     async function setFault(mode) {
         try {
             const delay = Number(document.getElementById('slowDelay').value);
-            const result = await call('/api/distance-service/api/v1/distance/fault', {
+            const result = await call('/api/v1/distance/fault', {
                 method: 'PUT',
                 body: JSON.stringify({mode, slowDelayMs: Number.isFinite(delay) ? delay : null})
             });
@@ -329,7 +347,7 @@
 
     async function toggleResilience(enabled) {
         try {
-            const status = await call('/api/worker/api/v1/distance/resilience/toggle?enabled=' + enabled, {method: 'POST'});
+            const status = await call('/api/v1/worker/distance/resilience/toggle?enabled=' + enabled, {method: 'POST'});
             renderWorkerStatus(status);
         } catch (e) {
             pretty('workerStatus', {error: e.message});
@@ -338,7 +356,7 @@
 
     async function refreshWorkerStatus() {
         try {
-            renderWorkerStatus(await call('/api/worker/api/v1/distance/status'));
+            renderWorkerStatus(await call('/api/v1/worker/distance/status'));
         } catch (e) {
             pretty('workerStatus', {error: e.message});
         }
@@ -364,7 +382,7 @@
 
     async function resetCircuit() {
         try {
-            renderWorkerStatus(await call('/api/worker/api/v1/distance/reset', {method: 'POST'}));
+            renderWorkerStatus(await call('/api/v1/worker/distance/reset', {method: 'POST'}));
         } catch (e) {
             pretty('workerStatus', {error: e.message});
         }
@@ -375,7 +393,7 @@
             await setFault('ERROR');
             const count = Math.max(1, Number(document.getElementById('failureCalls').value) || 6);
             for (let i = 0; i < count; i++) {
-                await call('/api/worker/api/v1/distance/estimate');
+                await call('/api/v1/worker/distance/estimate');
             }
             await refreshWorkerStatus();
         } catch (e) {
@@ -388,7 +406,7 @@
         try {
             await setFault('NONE');
             await new Promise(resolve => setTimeout(resolve, 5500));
-            await call('/api/worker/api/v1/distance/estimate');
+            await call('/api/v1/worker/distance/estimate');
             await refreshWorkerStatus();
         } catch (e) {
             pretty('workerStatus', {error: e.message});
@@ -399,7 +417,7 @@
         try {
             const requests = Number(document.getElementById('burstRequests').value) || 10;
             const concurrency = Number(document.getElementById('burstConcurrency').value) || 10;
-            const results = await call(`/api/worker/api/v1/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+            const results = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
             pretty('burstResult', results);
             renderBurstSummary('burstSummary', results);
         } catch (e) {
@@ -445,13 +463,13 @@
         try {
             await setFault('UNAVAILABLE');
             await toggleResilience(true);
-            const withResilience = await call(`/api/worker/api/v1/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+            const withResilience = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
             const withSummary = summarize(withResilience);
 
             await toggleResilience(false);
             let withoutSummary;
             try {
-                const without = await call(`/api/worker/api/v1/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+                const without = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
                 withoutSummary = summarize(without);
             } catch (e) {
                 withoutSummary = {total: requests, remote: 0, degraded: 0, failed: requests, attempts: 0, reasons: {'ERROR: ' + e.message: requests}};
@@ -487,7 +505,7 @@
         ];
         for (const name of names) {
             try {
-                const data = await call('/api/worker/actuator/metrics/' + encodeURIComponent(name));
+                const data = await call('/worker/actuator/metrics/' + encodeURIComponent(name));
                 const measurements = (data.measurements || []).map(m => `${m.statistic}=${Math.round(m.value * 1000) / 1000}`).join(', ');
                 const tags = (data.availableTags || []).map(t => t.tag + '=' + (t.values || []).join('|')).join(' ');
                 const div = document.createElement('div');
@@ -513,7 +531,7 @@
                 longitude: Number(document.getElementById('drLng').value),
                 notes: document.getElementById('drNotes').value
             };
-            await call('/api/delivery/api/v1/delivery-requests', {
+            await call('/api/v1/delivery-requests', {
                 method: 'POST',
                 body: JSON.stringify(payload)
             });
@@ -525,7 +543,7 @@
 
     async function refreshDeliveryRequests() {
         try {
-            const rows = await call('/api/delivery/api/v1/delivery-requests');
+            const rows = await call('/api/v1/delivery-requests');
             const table = document.getElementById('deliveryTable');
             if (!rows.length) {
                 table.innerHTML = '<p class="small">No delivery requests yet.</p>';
@@ -553,10 +571,95 @@
     async function cancelDeliveryRequest(id) {
         showError('deliveryError', null);
         try {
-            await call(`/api/delivery/api/v1/delivery-requests/${id}/cancel`, {method: 'POST'});
+            await call(`/api/v1/delivery-requests/${id}/cancel`, {method: 'POST'});
             await refreshDeliveryRequests();
         } catch (e) {
             showError('deliveryError', e);
+        }
+    }
+
+    let lastDemoJob = null;
+
+    async function seedAndOptimize() {
+        const summary = document.getElementById('demoSummary');
+        summary.textContent = 'Seeding and submitting...';
+        try {
+            const suffix = Date.now();
+            const depot = await call('/api/v1/depots', {
+                method: 'POST',
+                body: JSON.stringify({name: 'Demo depot ' + suffix, lat: 44.4268, lng: 26.1025})
+            });
+            const customer = await call('/api/v1/customers', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo customer ' + suffix,
+                    email: 'demo-' + suffix + '@vros.local',
+                    lat: 44.45,
+                    lng: 26.10
+                })
+            });
+            const vehicle = await call('/api/v1/vehicles', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo van ' + suffix,
+                    capacity: 100,
+                    available: true,
+                    depotId: depot.id
+                })
+            });
+            const delivery = await call('/api/v1/deliveries', {
+                method: 'POST',
+                body: JSON.stringify({customerId: customer.id, quantity: 10})
+            });
+            const scenario = await call('/api/v1/scenarios', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo scenario ' + suffix,
+                    vehicleIds: [vehicle.id],
+                    deliveryIds: [delivery.id]
+                })
+            });
+            const job = await call('/api/v1/optimization/jobs', {
+                method: 'POST',
+                body: JSON.stringify({scenarioId: scenario.id})
+            });
+            lastDemoJob = job.jobId;
+            summary.innerHTML = `scenario <b>${scenario.id}</b> &middot; job <b>${job.jobId}</b> &middot; status <b>${job.status}</b>`;
+            pretty('demoResult', job);
+            pollDemoJob(job.jobId, 0);
+        } catch (e) {
+            summary.textContent = e.message;
+            pretty('demoResult', {error: e.message});
+        }
+    }
+
+    async function refreshDemoState() {
+        if (!lastDemoJob) {
+            document.getElementById('demoSummary').textContent = 'No job submitted yet.';
+            return;
+        }
+        await pollDemoJob(lastDemoJob, 0, true);
+    }
+
+    async function pollDemoJob(jobId, attempt, manual = false) {
+        try {
+            const job = await call('/api/v1/optimization/jobs/' + jobId);
+            const summary = document.getElementById('demoSummary');
+            summary.innerHTML = `job <b>${job.jobId}</b> &middot; scenario <b>${job.scenarioId}</b> &middot; status <b>${job.status}</b> &middot; progress <b>${job.progress}%</b>`;
+            pretty('demoResult', job);
+            if (job.status === 'COMPLETED') {
+                const solution = await call('/api/v1/optimization/jobs/' + jobId + '/solution');
+                pretty('demoResult', solution);
+                return;
+            }
+            if (job.status === 'FAILED' || job.status === 'SUBMISSION_FAILED') {
+                return;
+            }
+            if (!manual && attempt < 30) {
+                setTimeout(() => pollDemoJob(jobId, attempt + 1), 1000);
+            }
+        } catch (e) {
+            pretty('demoResult', {error: e.message});
         }
     }
 
