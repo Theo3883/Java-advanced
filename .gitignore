@@ -71,3 +71,8 @@ build/
 ### Environment files ###
 .env.local
 *.env.local
+
+### Generated documentation and local service data ###
+VROS/docs/modulith/
+VROS/data/
+

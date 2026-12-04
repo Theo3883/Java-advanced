@@ -8,8 +8,7 @@
 ### (or POST to Keycloak's token endpoint), paste it into @token, and
 ### uncomment the `Authorization: Bearer {{token}}` lines.
 ###
-### @scenarioId = 9 matches the scenario seeded in the local database
-### ("Bucharest Sector 1 High-Density Route"). Change it if your DB differs.
+### Create a scenario first (see http/scenarios.http) and set @scenarioId to its id.
 ###
 ### IMPORTANT: run "Submit an optimization job" first. Its response handler
 ### stores the returned jobId in the global variable {{jobId}}, which the
@@ -17,7 +16,7 @@
 ### /jobs//solution and you get 404/400.
 @baseUrl = http://localhost:8080
 @token =
-@scenarioId = 9
+@scenarioId = 1
 
 ### Submit an optimization job (ADMIN in prod; open in dev)
 # @name submit

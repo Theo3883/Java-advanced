@@ -7,6 +7,8 @@ import org.vros.contracts.optimization.OptimizationResultEvent;
 import org.vros.contracts.optimization.RoutePlan;
 import org.vros.contracts.optimization.RouteStop;
 import org.vros.contracts.optimization.VehicleSpec;
+import org.vros.worker.distance.DistanceClient;
+import org.vros.worker.distance.DistanceServiceProperties;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -28,6 +30,16 @@ import java.util.List;
 public class NearestNeighborVrpSolver implements VrpSolver {
 
     public static final String ALGORITHM = "GREEDY_NEAREST_NEIGHBOR";
+
+    private final DistanceClient distanceClient;
+    private final DistanceServiceProperties distanceProperties;
+
+    public NearestNeighborVrpSolver(
+            DistanceClient distanceClient,
+            DistanceServiceProperties distanceProperties) {
+        this.distanceClient = distanceClient;
+        this.distanceProperties = distanceProperties;
+    }
 
     @Override
     public OptimizationResultEvent solve(OptimizationRequestEvent request, ProgressListener progressListener) {
@@ -62,7 +74,7 @@ public class NearestNeighborVrpSolver implements VrpSolver {
                 if (candidate == null) {
                     break;
                 }
-                double legKm = HaversineDistance.between(
+                double legKm = legDistanceKm(
                         currentLat, currentLng, candidate.lat(), candidate.lng());
                 stops.add(new RouteStop(
                         stops.size() + 1,
@@ -85,7 +97,7 @@ public class NearestNeighborVrpSolver implements VrpSolver {
             }
 
             if (!stops.isEmpty()) {
-                routeDistanceKm += HaversineDistance.between(
+                routeDistanceKm += legDistanceKm(
                         currentLat, currentLng, vehicle.depotLat(), vehicle.depotLng());
                 routes.add(new RoutePlan(
                         vehicle.id(),
@@ -136,6 +148,8 @@ public class NearestNeighborVrpSolver implements VrpSolver {
             if (delivery.quantity() <= 0 || delivery.quantity() > capacityLeft) {
                 continue;
             }
+            // Candidate selection is a hot O(V x N^2) loop; keep it local and use the remote
+            // service for the route legs that are actually reported in the result.
             double distance = HaversineDistance.between(fromLat, fromLng, delivery.lat(), delivery.lng());
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -143,6 +157,18 @@ public class NearestNeighborVrpSolver implements VrpSolver {
             }
         }
         return best;
+    }
+
+    /**
+     * Distance for a reported route leg. The remote service is used when enabled; its own
+     * fallback already returns a local estimate, so the solver never has to special-case
+     * outages. The local calculation can also be selected explicitly for benchmarking.
+     */
+    private double legDistanceKm(double fromLat, double fromLng, double toLat, double toLng) {
+        if (!distanceProperties.isSolverEnabled()) {
+            return HaversineDistance.between(fromLat, fromLng, toLat, toLng);
+        }
+        return distanceClient.estimate(fromLat, fromLng, toLat, toLng).distanceKm();
     }
 
     private boolean isCoordinate(double lat, double lng) {

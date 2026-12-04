@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VROS microservices &amp; resilience dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #172033;
+            --panel-2: #1e293b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --bad: #ef4444;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+        }
+        header {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(120deg, #0b1220, #16213a);
+        }
+        header h1 { margin: 0 0 4px; font-size: 1.45rem; }
+        header p { margin: 0; color: var(--muted); }
+        main { padding: 20px 28px 48px; max-width: 1400px; margin: 0 auto; }
+        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 0;
+        }
+        .card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+        .card .hint { color: var(--muted); font-size: .82rem; margin: 0 0 12px; }
+        .full { grid-column: 1 / -1; }
+        label { display: block; font-size: .8rem; color: var(--muted); margin: 8px 0 3px; }
+        input, select, button {
+            font: inherit;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--panel-2);
+            color: var(--text);
+            padding: 7px 9px;
+        }
+        input { width: 100%; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+        .row > div { flex: 1 1 100px; }
+        button { cursor: pointer; background: #24324a; }
+        button:hover { border-color: var(--accent); }
+        button.primary { background: #0b5c86; border-color: #0e7490; }
+        button.danger { background: #6b1d1d; border-color: #991b1b; }
+        button.warn { background: #6b4a0f; border-color: #a16207; }
+        button.ok { background: #14532d; border-color: #15803d; }
+        .status-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 9px; border-radius: 999px; font-size: .76rem;
+            background: #24324a; border: 1px solid var(--border);
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+        .dot.up { background: var(--ok); }
+        .dot.down { background: var(--bad); }
+        .dot.degraded { background: var(--warn); }
+        pre {
+            background: #0b1220;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            overflow: auto;
+            max-height: 260px;
+            font-size: .78rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+        th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; }
+        .tag { font-size: .72rem; padding: 2px 7px; border-radius: 999px; }
+        .tag.ok { background: #14532d; color: #bbf7d0; }
+        .tag.bad { background: #7f1d1d; color: #fecaca; }
+        .tag.warn { background: #78350f; color: #fde68a; }
+        .metrics { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px; }
+        .metric .name { color: var(--muted); font-size: .74rem; word-break: break-all; }
+        .metric .value { font-size: 1.25rem; font-weight: 700; }
+        .small { font-size: .78rem; color: var(--muted); }
+        .error { color: #fecaca; background: #7f1d1d; border: 1px solid #991b1b; padding: 8px; border-radius: 8px; margin-top: 8px; display: none; }
+        .error.show { display: block; }
+        .inline { display: inline-flex; gap: 6px; align-items: center; }
+        .spacer { height: 8px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>VROS microservices &amp; resilience dashboard</h1>
+    <p>API gateway (8080) &middot; identity/customer/fleet/delivery/scenario/optimization services &middot; distance (8083) &middot; worker (8082). All calls are proxied through this page.</p>
+</header>
+<main>
+    <section class="card full" style="margin-bottom:16px">
+        <h2>Service health</h2>
+        <p class="hint">Actuator health endpoints, refreshed automatically every 10 seconds.</p>
+        <div class="status-grid" id="healthGrid"></div>
+        <div class="spacer"></div>
+        <button onclick="refreshHealth()">Refresh health</button>
+    </section>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Distance estimation</h2>
+            <p class="hint">Call the distance service directly, then through the worker's resilient client.</p>
+            <div class="row">
+                <div><label>From lat</label><input id="fromLat" value="44.4268"></div>
+                <div><label>From lng</label><input id="fromLng" value="26.1025"></div>
+                <div><label>To lat</label><input id="toLat" value="46.7712"></div>
+                <div><label>To lng</label><input id="toLng" value="23.6236"></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="row">
+                <button class="primary" onclick="directDistance()">Direct to distance service</button>
+                <button class="ok" onclick="workerDistance()">Through worker (resilient)</button>
+            </div>
+            <div class="error" id="distanceError"></div>
+            <pre id="distanceResult">No call yet.</pre>
+        </section>
+
+        <section class="card">
+            <h2>Fault injection</h2>
+            <p class="hint">Make the remote service slow, failing or unavailable. The worker should degrade to a local estimate.</p>
+            <label>Slow delay (ms)</label>
+            <input id="slowDelay" value="1500">
+            <div class="spacer"></div>
+            <div class="row">
+                <button class="ok" onclick="setFault('NONE')">NONE</button>
+                <button class="warn" onclick="setFault('SLOW')">SLOW</button>
+                <button class="danger" onclick="setFault('ERROR')">ERROR</button>
+                <button class="danger" onclick="setFault('UNAVAILABLE')">UNAVAILABLE</button>
+            </div>
+            <pre id="faultResult">Fault mode not read yet.</pre>
+        </section>
+
+        <section class="card">
+            <h2>Resilience toggle &amp; circuit breaker</h2>
+            <p class="hint">Compare protected and unprotected calls. The circuit breaker state is live from the worker.</p>
+            <div class="row">
+                <button class="ok" onclick="toggleResilience(true)">Resilience ON</button>
+                <button class="danger" onclick="toggleResilience(false)">Resilience OFF</button>
+                <button onclick="refreshWorkerStatus()">Refresh status</button>
+                <button class="warn" onclick="resetCircuit()">Reset breaker</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="breakerBadges" class="row"></div>
+            <pre id="workerStatus">Status not read yet.</pre>
+            <div class="spacer"></div>
+            <div class="row">
+                <div><label>Failure calls</label><input id="failureCalls" value="6"></div>
+                <button class="danger" onclick="runFailures()">Force repeated failures</button>
+                <button class="ok" onclick="recoverCircuit()">Recover (NONE + wait)</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Bulkhead &amp; rate limiter</h2>
+            <p class="hint">Server-side burst. Set the fault mode to SLOW to see bulkhead rejection; use a high concurrency and a tiny rate limit to see rate-limiter rejection.</p>
+            <div class="row">
+                <div><label>Requests</label><input id="burstRequests" value="12"></div>
+                <div><label>Concurrency</label><input id="burstConcurrency" value="12"></div>
+                <button class="primary" onclick="runBurst()">Run burst</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="burstSummary" class="small">No burst yet.</div>
+            <pre id="burstResult">No burst yet.</pre>
+        </section>
+
+        <section class="card full">
+            <h2>With vs without resilience</h2>
+            <p class="hint">The same failing remote service is called twice. With patterns the worker returns degraded local estimates; without them it reports failures.</p>
+            <div class="row">
+                <div><label>Requests per run</label><input id="compareRequests" value="10"></div>
+                <div><label>Concurrency</label><input id="compareConcurrency" value="10"></div>
+                <button class="primary" onclick="runComparison()">Run comparison</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="comparisonSummary" class="small">No comparison yet.</div>
+        </section>
+
+        <section class="card full">
+            <h2>Actuator / Resilience4j metrics</h2>
+            <p class="hint">Reads selected Micrometer meters from the worker. Prometheus output is available at <code>/worker/actuator/prometheus</code>.</p>
+            <button onclick="refreshMetrics()">Refresh metrics</button>
+            <div class="spacer"></div>
+            <div class="metrics" id="metricsGrid"></div>
+        </section>
+
+        <section class="card full">
+            <h2>End-to-end optimization</h2>
+            <p class="hint">Creates a depot, customer, vehicle, delivery and scenario through the gateway, then submits the scenario to the optimization service and polls the job.</p>
+            <div class="row">
+                <button class="primary" onclick="seedAndOptimize()">Seed demo data + optimize</button>
+                <button onclick="refreshDemoState()">Refresh last job</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="demoSummary" class="small">No demo run yet.</div>
+            <pre id="demoResult">No run yet.</pre>
+        </section>
+
+        <section class="card full">
+            <h2>Delivery request microservice</h2>
+            <p class="hint">A separate service with its own H2 file database and REST API. Create, list and cancel requests.</p>
+            <div class="row">
+                <div><label>Customer id</label><input id="drCustomer" value="42"></div>
+                <div><label>Quantity</label><input id="drQuantity" value="3"></div>
+                <div><label>Latitude</label><input id="drLat" value="44.4268"></div>
+                <div><label>Longitude</label><input id="drLng" value="26.1025"></div>
+                <div><label>Notes</label><input id="drNotes" value="Dashboard demo"></div>
+                <button class="primary" onclick="createDeliveryRequest()">Create</button>
+                <button onclick="refreshDeliveryRequests()">Refresh list</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="deliveryTable"></div>
+            <div class="error" id="deliveryError"></div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const HEALTH = [
+        {name: 'api-gateway', url: '/health/gateway'},
+        {name: 'identity-service', url: '/health/identity'},
+        {name: 'customer-service', url: '/health/customer'},
+        {name: 'fleet-service', url: '/health/fleet'},
+        {name: 'delivery-service', url: '/health/delivery'},
+        {name: 'scenario-service', url: '/health/scenario'},
+        {name: 'optimization-service', url: '/health/optimization'},
+        {name: 'optimization-worker', url: '/health/worker'},
+        {name: 'distance-service', url: '/health/distance'},
+        {name: 'notification-service', url: '/health/notification'},
+        {name: 'demo-ui', url: '/'}
+    ];
+
+    async function call(url, options = {}) {
+        const response = await fetch(url, {
+            headers: {'Content-Type': 'application/json', ...(options.headers || {})},
+            ...options
+        });
+        const text = await response.text();
+        let body;
+        try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+        if (!response.ok) {
+            const message = body && body.detail ? body.detail : (typeof body === 'string' ? body : JSON.stringify(body));
+            throw new Error(response.status + ' ' + response.statusText + ': ' + message);
+        }
+        return body;
+    }
+
+    function showError(id, error) {
+        const element = document.getElementById(id);
+        element.textContent = error ? error.message : '';
+        element.classList.toggle('show', !!error);
+    }
+
+    function pretty(elementId, value) {
+        document.getElementById(elementId).textContent = JSON.stringify(value, null, 2);
+    }
+
+    async function refreshHealth() {
+        const grid = document.getElementById('healthGrid');
+        grid.innerHTML = '';
+        for (const service of HEALTH) {
+            const pill = document.createElement('div');
+            pill.className = 'pill';
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            const label = document.createElement('span');
+            label.textContent = service.name + ': checking';
+            pill.append(dot, label);
+            grid.appendChild(pill);
+            try {
+                const response = await fetch(service.url, {cache: 'no-store'});
+                const up = response.ok;
+                dot.classList.add(up ? 'up' : 'down');
+                label.textContent = service.name + ': ' + (up ? 'UP' : 'DOWN (' + response.status + ')');
+            } catch (e) {
+                dot.classList.add('down');
+                label.textContent = service.name + ': unreachable';
+            }
+        }
+    }
+
+    async function directDistance() {
+        showError('distanceError', null);
+        try {
+            const params = new URLSearchParams({
+                fromLat: document.getElementById('fromLat').value,
+                fromLng: document.getElementById('fromLng').value,
+                toLat: document.getElementById('toLat').value,
+                toLng: document.getElementById('toLng').value
+            });
+            const result = await call('/api/v1/distance?' + params);
+            pretty('distanceResult', result);
+        } catch (e) {
+            showError('distanceError', e);
+            pretty('distanceResult', {error: e.message});
+        }
+    }
+
+    async function workerDistance() {
+        showError('distanceError', null);
+        try {
+            const params = new URLSearchParams({
+                fromLat: document.getElementById('fromLat').value,
+                fromLng: document.getElementById('fromLng').value,
+                toLat: document.getElementById('toLat').value,
+                toLng: document.getElementById('toLng').value
+            });
+            const result = await call('/api/v1/worker/distance/estimate?' + params);
+            pretty('distanceResult', result);
+            refreshWorkerStatus();
+        } catch (e) {
+            showError('distanceError', e);
+            pretty('distanceResult', {error: e.message});
+        }
+    }
+
+    async function setFault(mode) {
+        try {
+            const delay = Number(document.getElementById('slowDelay').value);
+            const result = await call('/api/v1/distance/fault', {
+                method: 'PUT',
+                body: JSON.stringify({mode, slowDelayMs: Number.isFinite(delay) ? delay : null})
+            });
+            pretty('faultResult', result);
+        } catch (e) {
+            pretty('faultResult', {error: e.message});
+        }
+    }
+
+    async function toggleResilience(enabled) {
+        try {
+            const status = await call('/api/v1/worker/distance/resilience/toggle?enabled=' + enabled, {method: 'POST'});
+            renderWorkerStatus(status);
+        } catch (e) {
+            pretty('workerStatus', {error: e.message});
+        }
+    }
+
+    async function refreshWorkerStatus() {
+        try {
+            renderWorkerStatus(await call('/api/v1/worker/distance/status'));
+        } catch (e) {
+            pretty('workerStatus', {error: e.message});
+        }
+    }
+
+    function renderWorkerStatus(status) {
+        pretty('workerStatus', status);
+        const badges = document.getElementById('breakerBadges');
+        badges.innerHTML = '';
+        const state = status.circuitBreakerState || 'UNKNOWN';
+        const stateClass = state === 'CLOSED' ? 'ok' : (state === 'OPEN' ? 'bad' : 'warn');
+        badges.innerHTML = `
+            <span class="tag ${stateClass}">circuit: ${state}</span>
+            <span class="tag ${status.resilienceEnabled ? 'ok' : 'bad'}">resilience: ${status.resilienceEnabled ? 'ON' : 'OFF'}</span>
+            <span class="tag warn">failure rate: ${status.circuitBreakerFailureRate}</span>
+            <span class="tag">buffered: ${status.circuitBreakerBufferedCalls}</span>
+            <span class="tag">not permitted: ${status.circuitBreakerNotPermittedCalls}</span>
+            <span class="tag">retries: ${status.retryAttempts}</span>
+            <span class="tag">bulkhead free: ${status.bulkheadAvailableConcurrentCalls}</span>
+            <span class="tag">rate permits: ${status.rateLimiterAvailablePermissions}</span>
+        `;
+    }
+
+    async function resetCircuit() {
+        try {
+            renderWorkerStatus(await call('/api/v1/worker/distance/reset', {method: 'POST'}));
+        } catch (e) {
+            pretty('workerStatus', {error: e.message});
+        }
+    }
+
+    async function runFailures() {
+        try {
+            await setFault('ERROR');
+            const count = Math.max(1, Number(document.getElementById('failureCalls').value) || 6);
+            for (let i = 0; i < count; i++) {
+                await call('/api/v1/worker/distance/estimate');
+            }
+            await refreshWorkerStatus();
+        } catch (e) {
+            pretty('workerStatus', {error: e.message});
+            await refreshWorkerStatus();
+        }
+    }
+
+    async function recoverCircuit() {
+        try {
+            await setFault('NONE');
+            await new Promise(resolve => setTimeout(resolve, 5500));
+            await call('/api/v1/worker/distance/estimate');
+            await refreshWorkerStatus();
+        } catch (e) {
+            pretty('workerStatus', {error: e.message});
+        }
+    }
+
+    async function runBurst() {
+        try {
+            const requests = Number(document.getElementById('burstRequests').value) || 10;
+            const concurrency = Number(document.getElementById('burstConcurrency').value) || 10;
+            const results = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+            pretty('burstResult', results);
+            renderBurstSummary('burstSummary', results);
+        } catch (e) {
+            document.getElementById('burstSummary').textContent = e.message;
+            pretty('burstResult', {error: e.message});
+        }
+    }
+
+    function summarize(results) {
+        const total = results.length;
+        const remote = results.filter(r => r.estimate && !r.estimate.degraded).length;
+        const degraded = results.filter(r => r.estimate && r.estimate.degraded).length;
+        const failed = results.filter(r => r.error).length;
+        const attempts = results.reduce((sum, r) => sum + (r.estimate ? r.estimate.attempts : 0), 0);
+        const reasons = {};
+        results.forEach(r => {
+            if (r.estimate && r.estimate.degraded) {
+                const key = (r.estimate.detail || 'degraded').slice(0, 90);
+                reasons[key] = (reasons[key] || 0) + 1;
+            }
+            if (r.error) {
+                reasons['ERROR: ' + r.error.slice(0, 80)] = (reasons['ERROR: ' + r.error.slice(0, 80)] || 0) + 1;
+            }
+        });
+        return {total, remote, degraded, failed, attempts, reasons};
+    }
+
+    function renderBurstSummary(elementId, results) {
+        const s = summarize(results);
+        const reasons = Object.entries(s.reasons).map(([reason, count]) => `<div>${count} &times; ${escapeHtml(reason)}</div>`).join('');
+        document.getElementById(elementId).innerHTML = `
+            <div><span class="tag ok">remote: ${s.remote}</span>
+            <span class="tag warn">degraded: ${s.degraded}</span>
+            <span class="tag bad">failed: ${s.failed}</span>
+            <span class="tag">HTTP attempts: ${s.attempts}</span></div>
+            <div class="spacer"></div>${reasons}`;
+    }
+
+    async function runComparison() {
+        const requests = Number(document.getElementById('compareRequests').value) || 10;
+        const concurrency = Number(document.getElementById('compareConcurrency').value) || 10;
+        const summary = document.getElementById('comparisonSummary');
+        try {
+            await setFault('UNAVAILABLE');
+            await toggleResilience(true);
+            const withResilience = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+            const withSummary = summarize(withResilience);
+
+            await toggleResilience(false);
+            let withoutSummary;
+            try {
+                const without = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
+                withoutSummary = summarize(without);
+            } catch (e) {
+                withoutSummary = {total: requests, remote: 0, degraded: 0, failed: requests, attempts: 0, reasons: {'ERROR: ' + e.message: requests}};
+            } finally {
+                await toggleResilience(true);
+            }
+
+            summary.innerHTML = `
+                <table>
+                    <tr><th>Run</th><th>Remote OK</th><th>Degraded fallback</th><th>Failed</th><th>HTTP attempts</th></tr>
+                    <tr><td>Resilience ON</td><td>${withSummary.remote}</td><td>${withSummary.degraded}</td><td>${withSummary.failed}</td><td>${withSummary.attempts}</td></tr>
+                    <tr><td>Resilience OFF</td><td>${withoutSummary.remote}</td><td>${withoutSummary.degraded}</td><td>${withoutSummary.failed}</td><td>${withoutSummary.attempts}</td></tr>
+                </table>`;
+            await refreshWorkerStatus();
+        } catch (e) {
+            summary.textContent = e.message;
+            await toggleResilience(true);
+        }
+    }
+
+    async function refreshMetrics() {
+        const grid = document.getElementById('metricsGrid');
+        grid.innerHTML = '';
+        const names = [
+            'vros.distance.client.calls',
+            'vros.distance.client.attempts',
+            'vros.distance.client.latency',
+            'resilience4j.circuitbreaker.calls',
+            'resilience4j.circuitbreaker.state',
+            'resilience4j.retry.calls',
+            'resilience4j.bulkhead.available.concurrent.calls',
+            'resilience4j.ratelimiter.available.permissions'
+        ];
+        for (const name of names) {
+            try {
+                const data = await call('/worker/actuator/metrics/' + encodeURIComponent(name));
+                const measurements = (data.measurements || []).map(m => `${m.statistic}=${Math.round(m.value * 1000) / 1000}`).join(', ');
+                const tags = (data.availableTags || []).map(t => t.tag + '=' + (t.values || []).join('|')).join(' ');
+                const div = document.createElement('div');
+                div.className = 'metric';
+                div.innerHTML = `<div class="name">${escapeHtml(name)}</div><div class="value">${measurements || 'n/a'}</div><div class="small">${escapeHtml(tags)}</div>`;
+                grid.appendChild(div);
+            } catch (e) {
+                const div = document.createElement('div');
+                div.className = 'metric';
+                div.innerHTML = `<div class="name">${escapeHtml(name)}</div><div class="small">not available</div>`;
+                grid.appendChild(div);
+            }
+        }
+    }
+
+    async function createDeliveryRequest() {
+        showError('deliveryError', null);
+        try {
+            const payload = {
+                customerId: Number(document.getElementById('drCustomer').value),
+                quantity: Number(document.getElementById('drQuantity').value),
+                latitude: Number(document.getElementById('drLat').value),
+                longitude: Number(document.getElementById('drLng').value),
+                notes: document.getElementById('drNotes').value
+            };
+            await call('/api/v1/delivery-requests', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            await refreshDeliveryRequests();
+        } catch (e) {
+            showError('deliveryError', e);
+        }
+    }
+
+    async function refreshDeliveryRequests() {
+        try {
+            const rows = await call('/api/v1/delivery-requests');
+            const table = document.getElementById('deliveryTable');
+            if (!rows.length) {
+                table.innerHTML = '<p class="small">No delivery requests yet.</p>';
+                return;
+            }
+            table.innerHTML = `
+                <table>
+                    <tr><th>ID</th><th>Customer</th><th>Qty</th><th>Coordinates</th><th>Status</th><th>Created</th><th></th></tr>
+                    ${rows.map(row => `
+                        <tr>
+                            <td>${row.id}</td>
+                            <td>${row.customerId}</td>
+                            <td>${row.quantity}</td>
+                            <td>${row.latitude}, ${row.longitude}</td>
+                            <td><span class="tag ${row.status === 'NEW' ? 'ok' : 'bad'}">${row.status}</span></td>
+                            <td>${row.createdAt || ''}</td>
+                            <td>${row.status === 'NEW' ? `<button onclick="cancelDeliveryRequest(${row.id})">Cancel</button>` : ''}</td>
+                        </tr>`).join('')}
+                </table>`;
+        } catch (e) {
+            showError('deliveryError', e);
+        }
+    }
+
+    async function cancelDeliveryRequest(id) {
+        showError('deliveryError', null);
+        try {
+            await call(`/api/v1/delivery-requests/${id}/cancel`, {method: 'POST'});
+            await refreshDeliveryRequests();
+        } catch (e) {
+            showError('deliveryError', e);
+        }
+    }
+
+    let lastDemoJob = null;
+
+    async function seedAndOptimize() {
+        const summary = document.getElementById('demoSummary');
+        summary.textContent = 'Seeding and submitting...';
+        try {
+            const suffix = Date.now();
+            const depot = await call('/api/v1/depots', {
+                method: 'POST',
+                body: JSON.stringify({name: 'Demo depot ' + suffix, lat: 44.4268, lng: 26.1025})
+            });
+            const customer = await call('/api/v1/customers', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo customer ' + suffix,
+                    email: 'demo-' + suffix + '@vros.local',
+                    lat: 44.45,
+                    lng: 26.10
+                })
+            });
+            const vehicle = await call('/api/v1/vehicles', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo van ' + suffix,
+                    capacity: 100,
+                    available: true,
+                    depotId: depot.id
+                })
+            });
+            const delivery = await call('/api/v1/deliveries', {
+                method: 'POST',
+                body: JSON.stringify({customerId: customer.id, quantity: 10})
+            });
+            const scenario = await call('/api/v1/scenarios', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: 'Demo scenario ' + suffix,
+                    vehicleIds: [vehicle.id],
+                    deliveryIds: [delivery.id]
+                })
+            });
+            const job = await call('/api/v1/optimization/jobs', {
+                method: 'POST',
+                body: JSON.stringify({scenarioId: scenario.id})
+            });
+            lastDemoJob = job.jobId;
+            summary.innerHTML = `scenario <b>${scenario.id}</b> &middot; job <b>${job.jobId}</b> &middot; status <b>${job.status}</b>`;
+            pretty('demoResult', job);
+            pollDemoJob(job.jobId, 0);
+        } catch (e) {
+            summary.textContent = e.message;
+            pretty('demoResult', {error: e.message});
+        }
+    }
+
+    async function refreshDemoState() {
+        if (!lastDemoJob) {
+            document.getElementById('demoSummary').textContent = 'No job submitted yet.';
+            return;
+        }
+        await pollDemoJob(lastDemoJob, 0, true);
+    }
+
+    async function pollDemoJob(jobId, attempt, manual = false) {
+        try {
+            const job = await call('/api/v1/optimization/jobs/' + jobId);
+            const summary = document.getElementById('demoSummary');
+            summary.innerHTML = `job <b>${job.jobId}</b> &middot; scenario <b>${job.scenarioId}</b> &middot; status <b>${job.status}</b> &middot; progress <b>${job.progress}%</b>`;
+            pretty('demoResult', job);
+            if (job.status === 'COMPLETED') {
+                const solution = await call('/api/v1/optimization/jobs/' + jobId + '/solution');
+                pretty('demoResult', solution);
+                return;
+            }
+            if (job.status === 'FAILED' || job.status === 'SUBMISSION_FAILED') {
+                return;
+            }
+            if (!manual && attempt < 30) {
+                setTimeout(() => pollDemoJob(jobId, attempt + 1), 1000);
+            }
+        } catch (e) {
+            pretty('demoResult', {error: e.message});
+        }
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    }
+
+    refreshHealth();
+    refreshWorkerStatus();
+    refreshMetrics();
+    refreshDeliveryRequests();
+    setInterval(refreshHealth, 10000);
+</script>
+</body>
+</html>
