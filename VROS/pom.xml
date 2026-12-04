@@ -25,6 +25,7 @@
         <module>vros-app</module>
         <module>optimization-worker</module>
         <module>vros-distance-service</module>
+        <module>vros-delivery-request-service</module>
     </modules>
 
     <properties>
