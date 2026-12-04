@@ -24,6 +24,7 @@
         <module>vros-infrastructure</module>
         <module>vros-app</module>
         <module>optimization-worker</module>
+        <module>vros-distance-service</module>
     </modules>
 
     <properties>
@@ -32,6 +33,7 @@
         <datafaker.version>2.4.0</datafaker.version>
         <archunit.version>1.3.0</archunit.version>
         <spring-modulith.version>2.1.3</spring-modulith.version>
+        <resilience4j.version>2.4.0</resilience4j.version>
 
         <!-- Database connection properties (overridden by .env.local, CLI, or env vars) -->
         <db.uri>jdbc:postgresql://localhost:5432/vros</db.uri>
@@ -70,6 +72,38 @@
                 <groupId>org.vros</groupId>
                 <artifactId>vros-infrastructure</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+
+            <!-- Resilience4j: used programmatically by the worker (no Boot auto-config). -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-circuitbreaker</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-retry</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-bulkhead</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-ratelimiter</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-timelimiter</artifactId>
+                <version>${resilience4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-micrometer</artifactId>
+                <version>${resilience4j.version}</version>
             </dependency>
 
             <!-- External -->
