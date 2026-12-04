@@ -2,20 +2,28 @@
 
 Branch: `feature/microservices-resilience`
 
-This document describes the distance-estimation service, the extracted delivery-request
-microservice, and the resilience stack used by the OptimizationWorker.
+This document describes the distance-estimation service, the extracted delivery capability,
+and the resilience stack used by the OptimizationWorker. The original `vros-app` monolith has
+been replaced by independently deployable services behind an API gateway.
 
 ## Services
 
 | Service | Host port | Container port | Responsibility | Persistence |
 |---|---:|---:|---|---|
-| `vros-app` | 8080 | 8080 | Existing VROS monolith | PostgreSQL |
+| `api-gateway` | 8080 | 8080 | Public REST entry point and service routing | None |
+| `identity-service` | 8085 | 8080 | Users and Keycloak subject registry | `vros_identity` |
+| `customer-service` | 8086 | 8080 | Customers and profiles | `vros_customer` |
+| `fleet-service` | 8087 | 8080 | Depots, drivers and vehicles | `vros_fleet` |
+| `delivery-service` | 8084 | 8080 | Deliveries and delivery requests | `vros_delivery` |
+| `scenario-service` | 8089 | 8080 | Scenarios and optimization-problem assembly | `vros_scenario` |
+| `optimization-service` | 8092 | 8080 | Optimization jobs, solutions and status API | `vros_optimization` |
 | `optimization-worker` | 8082 | 8080 | Kafka-driven VRP worker and resilient distance client | In-memory dedup cache |
 | `vros-distance-service` | 8083 | 8080 | Haversine distance estimation and fault injection | None |
-| `vros-delivery-request-service` | 8084 | 8080 | Delivery-request intake and lifecycle | Own H2 file database |
+| `notification-service` | 8093 | 8080 | STOMP/WebSocket progress and result broadcasts | None |
 | `demo-ui` | 8091 | 80 | Dashboard and same-origin reverse proxy | None |
 
 Infrastructure: PostgreSQL `5432`, Keycloak `8081`, Kafka `9092`, Kafka UI `8090`.
+Each service owns a separate PostgreSQL database; there are no cross-database foreign keys.
 
 All application images are built by `docker/app.Dockerfile`. The Compose build passes the
 Maven artifact id as the `MODULE` build argument.
@@ -55,12 +63,12 @@ curl 'http://localhost:8082/api/v1/distance/estimate'
 docker compose start vros-distance-service
 ```
 
-## Homework part: delivery-request microservice
+## Homework part: delivery capability
 
-`vros-delivery-request-service` owns a complete business capability: delivery-request intake,
-listing, lookup and cancellation. It has no database foreign keys into the monolith and uses a
-dedicated H2 file database (`/app/data/delivery-requests` inside the container, persisted in the
-`vros_delivery_data` volume).
+`delivery-service` owns delivery-request intake, listing, lookup, cancellation and the delivery
+records themselves. It has no database foreign keys into another service and uses its own
+PostgreSQL database (`vros_delivery`). Customer and driver references are validated through
+resilient REST clients; the service stores the snapshots it needs for route planning.
 
 ```text
 POST /api/v1/delivery-requests
@@ -198,11 +206,14 @@ Open <http://localhost:8091>. It provides:
 The dashboard uses nginx reverse-proxy paths, so all calls are same-origin:
 
 ```text
-/api/distance-service/ -> vros-distance-service:8080
-/api/worker/           -> optimization-worker:8080
-/api/delivery/         -> vros-delivery-request-service:8080
-/api/app/              -> vros-app:8080
+/api/                  -> api-gateway:8080
+/worker/actuator/      -> optimization-worker:8080
+/health/{service}      -> each service's actuator health endpoint
+/ws                    -> notification-service:8080
 ```
+
+The gateway preserves the old public paths, so `/api/v1/customers`, `/api/v1/deliveries`,
+`/api/v1/scenarios`, `/api/v1/optimization` and `/api/v1/delivery-requests` keep working.
 
 ## Running and verifying
 
@@ -212,6 +223,10 @@ docker compose build
 docker compose up -d
 
 curl -fsS http://localhost:8080/api/v1/customers
+curl -fsS http://localhost:8080/api/v1/vehicles
+curl -fsS http://localhost:8080/api/v1/deliveries
+curl -fsS http://localhost:8080/api/v1/scenarios
+curl -fsS http://localhost:8080/api/v1/optimization/jobs
 curl -fsS http://localhost:8082/actuator/health
 curl -fsS http://localhost:8083/actuator/health
 curl -fsS http://localhost:8084/actuator/health
@@ -328,5 +343,8 @@ curl -s -X POST 'localhost:8082/api/v1/distance/resilience/toggle?enabled=true'
   timeouts. HTTP 4xx responses are not retried.
 - The fallback is intentionally local and deterministic, so a degraded optimization is still a
   valid route plan. The result carries the failure reason for observability.
-- The delivery-request service owns its schema and database. It can be deployed, scaled or
-  restarted without the monolith.
+- Every service owns its schema and database. A service can be deployed, scaled or restarted
+  without the others, and the gateway keeps the public API stable during failures.
+- Service-to-service clients use the shared `vros-platform` resilient client: HTTP timeouts,
+  retry, circuit breaker, bulkhead and rate limiter. Internal endpoints are protected by a
+  shared `X-Vros-Internal-Token` header and are not exposed through the gateway.

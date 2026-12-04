@@ -1,7 +1,7 @@
 # Plan: replace the `vros-app` monolith with microservices
 
-Status: proposed
-Branch: `feature/monolith-to-microservices` (to be created from `feature/microservices-resilience`)
+Status: implemented
+Branch: `feature/microservices-resilience`
 
 ## Goal
 
