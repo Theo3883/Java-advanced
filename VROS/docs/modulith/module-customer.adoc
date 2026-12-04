@@ -1,9 +1,0 @@
-[%autowidth.stretch, cols="h,a"]
-|===
-|Base package
-|`org.vros.customer`
-|Spring components
-|_Services_
-
-* `o.v.c.api.CustomerService` (via `o.v.c.internal.CustomerServiceImpl`)
-|===
