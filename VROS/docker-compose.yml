@@ -82,5 +82,139 @@ services:
       kafka:
         condition: service_healthy
 
+  vros-distance-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: vros-distance-service
+    image: vros-distance-service:local
+    container_name: vros-distance-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      DISTANCE_SLOW_DELAY_MS: 1500
+    ports:
+      - "8083:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  vros-delivery-request-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: vros-delivery-request-service
+    image: vros-delivery-request-service:local
+    container_name: vros-delivery-request-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      DELIVERY_DB_URL: jdbc:h2:file:/app/data/delivery-requests;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    ports:
+      - "8084:8080"
+    volumes:
+      - vros_delivery_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  optimization-worker:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: optimization-worker
+    image: optimization-worker:local
+    container_name: vros-optimization-worker
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      DISTANCE_SERVICE_URL: http://vros-distance-service:8080
+      DISTANCE_CONNECT_TIMEOUT: 500ms
+      DISTANCE_READ_TIMEOUT: 2s
+      DISTANCE_TIMEOUT: 800ms
+      DISTANCE_RETRY_MAX_ATTEMPTS: 3
+      DISTANCE_CB_MIN_CALLS: 5
+      DISTANCE_CB_OPEN_WAIT: 5s
+      DISTANCE_CB_HALF_OPEN_CALLS: 1
+      DISTANCE_BULKHEAD_MAX_CONCURRENT: 3
+      DISTANCE_RATE_LIMIT: 5
+      DISTANCE_RATE_LIMIT_REFRESH: 1s
+    ports:
+      - "8082:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      vros-distance-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  vros-app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: vros-app
+    image: vros-app:local
+    container_name: vros-app
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8080
+      DB_URI: jdbc:postgresql://db:5432/vros
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 40s
+
+  demo-ui:
+    build:
+      context: docker/demo-ui
+      dockerfile: Dockerfile
+    image: vros-demo-ui:local
+    container_name: vros-demo-ui
+    restart: unless-stopped
+    ports:
+      - "8091:80"
+    depends_on:
+      vros-distance-service:
+        condition: service_healthy
+      vros-delivery-request-service:
+        condition: service_healthy
+      optimization-worker:
+        condition: service_healthy
+      vros-app:
+        condition: service_started
+
 volumes:
   vros_pgdata:
+  vros_delivery_data:
