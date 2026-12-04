@@ -2,7 +2,7 @@ package org.vros.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.vros.domain.model.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationJobStatus;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -3,8 +3,8 @@ package org.vros.infrastructure.persistence.adapter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.vros.domain.model.User;
-import org.vros.domain.port.UserRepository;
+import org.vros.identity.api.User;
+import org.vros.identity.api.UserRepository;
 import org.vros.infrastructure.persistence.mapper.EntityMapper;
 import org.vros.infrastructure.persistence.springdata.UserJpaRepository;
 

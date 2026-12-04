@@ -5,12 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import org.vros.application.service.CustomerService;
-import org.vros.application.service.DriverService;
-import org.vros.domain.model.Customer;
-import org.vros.domain.model.Driver;
-import org.vros.domain.model.User;
-import org.vros.domain.port.UserRepository;
+import org.vros.customer.api.CustomerService;
+import org.vros.fleet.api.DriverService;
+import org.vros.customer.api.Customer;
+import org.vros.fleet.api.Driver;
+import org.vros.identity.api.User;
+import org.vros.identity.api.UserRepository;
 
 import java.time.Instant;
 

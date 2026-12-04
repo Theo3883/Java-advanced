@@ -10,7 +10,7 @@ import org.springframework.kafka.retrytopic.DltStrategy;
 import org.springframework.kafka.retrytopic.TopicSuffixingStrategy;
 import org.springframework.kafka.support.serializer.DeserializationException;
 import org.springframework.stereotype.Component;
-import org.vros.application.service.OptimizationService;
+import org.vros.optimization.api.OptimizationService;
 import org.vros.contracts.optimization.OptimizationResultEvent;
 
 @Slf4j

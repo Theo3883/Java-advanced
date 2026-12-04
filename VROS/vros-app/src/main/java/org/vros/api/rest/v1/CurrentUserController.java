@@ -17,11 +17,11 @@ import org.vros.api.dto.request.CustomerRequest;
 import org.vros.api.dto.response.CustomerResponse;
 import org.vros.api.dto.response.UserResponse;
 import org.vros.api.rest.v1.assembler.CustomerModelAssembler;
-import org.vros.application.service.CustomerService;
-import org.vros.domain.exception.ConflictException;
-import org.vros.domain.model.Coordinates;
-import org.vros.domain.model.Customer;
-import org.vros.domain.model.User;
+import org.vros.customer.api.CustomerService;
+import org.vros.shared.exception.ConflictException;
+import org.vros.shared.model.Coordinates;
+import org.vros.customer.api.Customer;
+import org.vros.identity.api.User;
 import org.vros.security.UserSyncService;
 
 /**

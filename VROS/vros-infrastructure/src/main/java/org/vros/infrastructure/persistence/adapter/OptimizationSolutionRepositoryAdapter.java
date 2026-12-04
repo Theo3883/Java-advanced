@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.vros.domain.model.OptimizationSolution;
-import org.vros.domain.port.OptimizationSolutionRepository;
+import org.vros.optimization.api.OptimizationSolution;
+import org.vros.optimization.internal.port.OptimizationSolutionRepository;
 import org.vros.infrastructure.persistence.mapper.OptimizationMapper;
 import org.vros.infrastructure.persistence.springdata.OptimizationSolutionJpaRepository;
 

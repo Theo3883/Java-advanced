@@ -9,7 +9,7 @@ import org.vros.api.dto.response.CustomerResponse;
 import org.vros.api.mapper.DtoMapper;
 import org.vros.api.rest.v1.CustomerController;
 import org.vros.api.rest.v1.DeliveryController;
-import org.vros.domain.model.Customer;
+import org.vros.customer.api.Customer;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;

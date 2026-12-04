@@ -1,8 +1,8 @@
 package org.vros.infrastructure.persistence.adapter;
 
 import lombok.RequiredArgsConstructor;
-import org.vros.domain.model.Delivery;
-import org.vros.domain.port.DeliveryRepository;
+import org.vros.delivery.api.Delivery;
+import org.vros.delivery.internal.port.DeliveryRepository;
 import org.vros.infrastructure.persistence.mapper.EntityMapper;
 import org.vros.infrastructure.persistence.springdata.DeliveryJpaRepository;
 import org.springframework.cache.annotation.CacheEvict;

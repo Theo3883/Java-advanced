@@ -12,8 +12,8 @@ import org.vros.api.dto.request.SubmitOptimizationRequest;
 import org.vros.api.dto.response.OptimizationJobResponse;
 import org.vros.api.dto.response.OptimizationSolutionResponse;
 import org.vros.api.mapper.OptimizationDtoMapper;
-import org.vros.application.service.OptimizationService;
-import org.vros.domain.model.OptimizationJobStatus;
+import org.vros.optimization.api.OptimizationService;
+import org.vros.optimization.api.OptimizationJobStatus;
 
 import java.net.URI;
 import java.util.List;

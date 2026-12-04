@@ -2,17 +2,17 @@ package org.vros.devtools.demos;
 
 import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
-import org.vros.domain.model.Customer;
-import org.vros.domain.model.Delivery;
-import org.vros.domain.model.Depot;
-import org.vros.domain.model.Driver;
-import org.vros.domain.model.Vehicle;
-import org.vros.domain.model.Coordinates;
-import org.vros.application.service.CustomerService;
-import org.vros.application.service.DeliveryService;
-import org.vros.application.service.DepotService;
-import org.vros.application.service.DriverService;
-import org.vros.application.service.VehicleService;
+import org.vros.customer.api.Customer;
+import org.vros.delivery.api.Delivery;
+import org.vros.fleet.api.Depot;
+import org.vros.fleet.api.Driver;
+import org.vros.fleet.api.Vehicle;
+import org.vros.shared.model.Coordinates;
+import org.vros.customer.api.CustomerService;
+import org.vros.delivery.api.DeliveryService;
+import org.vros.fleet.api.DepotService;
+import org.vros.fleet.api.DriverService;
+import org.vros.fleet.api.VehicleService;
 
 import java.time.LocalDateTime;
 

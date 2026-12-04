@@ -1,6 +1,14 @@
 package org.vros.infrastructure.persistence.mapper;
 
-import org.vros.domain.model.*;
+import org.vros.customer.api.Customer;
+import org.vros.delivery.api.Delivery;
+import org.vros.fleet.api.Depot;
+import org.vros.fleet.api.Driver;
+import org.vros.fleet.api.Vehicle;
+import org.vros.scenario.api.Scenario;
+import org.vros.identity.api.User;
+import org.vros.shared.model.Coordinates;
+import org.vros.shared.model.Person;
 import org.vros.infrastructure.persistence.entity.*;
 
 import java.util.ArrayList;
@@ -74,21 +82,6 @@ public final class EntityMapper {
         Customer c = new Customer(e.getName(), e.getEmail(), e.getPhone(), e.getAddress(), toDomain(e.getCoordinates()));
         c.setId(e.getId());
         c.setUser(toDomain(e.getUser()));
-        return c;
-    }
-
-    /**
-     * Customer graph including its deliveries. Deliveries are mapped without their
-     * customer back-reference to keep the object graph acyclic.
-     */
-    public static Customer toDomainWithDeliveries(CustomerEntity e) {
-        if (e == null) return null;
-        Customer c = toDomain(e);
-        if (e.getDeliveries() != null) {
-            c.setDeliveries(e.getDeliveries().stream()
-                    .map(EntityMapper::toDomainWithoutCustomer)
-                    .collect(Collectors.toList()));
-        }
         return c;
     }
 

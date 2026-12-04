@@ -5,9 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
-import org.vros.application.port.OptimizationProgressNotifier;
+import org.vros.optimization.api.OptimizationProgressNotifier;
 import org.vros.contracts.optimization.OptimizationProgressEvent;
-import org.vros.domain.model.OptimizationJob;
+import org.vros.optimization.api.OptimizationJob;
 
 import java.time.Instant;
 

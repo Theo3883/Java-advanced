@@ -4,10 +4,10 @@ import org.vros.api.dto.response.OptimizationJobResponse;
 import org.vros.api.dto.response.OptimizationRouteResponse;
 import org.vros.api.dto.response.OptimizationSolutionResponse;
 import org.vros.api.dto.response.OptimizationStopResponse;
-import org.vros.domain.model.OptimizationJob;
-import org.vros.domain.model.OptimizationRoute;
-import org.vros.domain.model.OptimizationSolution;
-import org.vros.domain.model.OptimizationStop;
+import org.vros.optimization.api.OptimizationJob;
+import org.vros.optimization.api.OptimizationRoute;
+import org.vros.optimization.api.OptimizationSolution;
+import org.vros.optimization.api.OptimizationStop;
 
 public final class OptimizationDtoMapper {
 

@@ -31,6 +31,7 @@
         <jmh.version>1.37</jmh.version>
         <datafaker.version>2.4.0</datafaker.version>
         <archunit.version>1.3.0</archunit.version>
+        <spring-modulith.version>2.1.3</spring-modulith.version>
 
         <!-- Database connection properties (overridden by .env.local, CLI, or env vars) -->
         <db.uri>jdbc:postgresql://localhost:5432/vros</db.uri>
@@ -40,6 +41,15 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Spring Modulith -->
+            <dependency>
+                <groupId>org.springframework.modulith</groupId>
+                <artifactId>spring-modulith-bom</artifactId>
+                <version>${spring-modulith.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
             <!-- Internal modules -->
             <dependency>
                 <groupId>org.vros</groupId>

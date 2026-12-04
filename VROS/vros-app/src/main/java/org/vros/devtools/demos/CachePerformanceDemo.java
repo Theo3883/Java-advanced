@@ -1,8 +1,8 @@
 package org.vros.devtools.demos;
 
 import lombok.extern.slf4j.Slf4j;
-import org.vros.domain.model.Delivery;
-import org.vros.application.service.DeliveryService;
+import org.vros.delivery.api.Delivery;
+import org.vros.delivery.api.DeliveryService;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationContext;
 
