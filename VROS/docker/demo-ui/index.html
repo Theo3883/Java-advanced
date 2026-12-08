@@ -472,7 +472,14 @@
                 const without = await call(`/api/v1/worker/distance/burst?requests=${requests}&concurrency=${concurrency}`, {method: 'POST'});
                 withoutSummary = summarize(without);
             } catch (e) {
-                withoutSummary = {total: requests, remote: 0, degraded: 0, failed: requests, attempts: 0, reasons: {'ERROR: ' + e.message: requests}};
+                withoutSummary = {
+                    total: requests,
+                    remote: 0,
+                    degraded: 0,
+                    failed: requests,
+                    attempts: 0,
+                    reasons: {['ERROR: ' + e.message]: requests}
+                };
             } finally {
                 await toggleResilience(true);
             }
