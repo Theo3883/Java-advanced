@@ -2,6 +2,7 @@ package org.vros.worker.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
 import org.vros.contracts.optimization.AckStatus;
@@ -11,6 +12,7 @@ import org.vros.worker.exception.UnsupportedSchemaVersionException;
 import org.vros.worker.exception.WorkerBusyException;
 import org.vros.worker.metrics.WorkerMetrics;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -31,7 +33,21 @@ public class OptimizationOrchestrator {
 
     public void handle(OptimizationRequestEvent request) {
         validate(request);
+        Map<String, String> previousMdc = MDC.getCopyOfContextMap();
+        MDC.put("jobId", request.jobId().toString());
+        MDC.put("scenarioId", String.valueOf(request.scenarioId()));
+        try {
+            handleValidated(request);
+        } finally {
+            if (previousMdc == null) {
+                MDC.clear();
+            } else {
+                MDC.setContextMap(previousMdc);
+            }
+        }
+    }
 
+    private void handleValidated(OptimizationRequestEvent request) {
         Optional<OptimizationResultEvent> completed = dedupCache.completedResult(request.jobId());
         if (completed.isPresent()) {
             log.info("Duplicate delivery for completed job {}; re-publishing result", request.jobId());
@@ -58,6 +74,10 @@ public class OptimizationOrchestrator {
 
         publisher.publishAck(request.jobId(), AckStatus.ACCEPTED, "Optimization accepted");
         metrics.jobSubmitted();
+        log.info("Accepted optimization job {} ({} deliveries, {} vehicles)",
+                request.jobId(),
+                request.deliveries() == null ? 0 : request.deliveries().size(),
+                request.vehicles() == null ? 0 : request.vehicles().size());
     }
 
     private void validate(OptimizationRequestEvent request) {

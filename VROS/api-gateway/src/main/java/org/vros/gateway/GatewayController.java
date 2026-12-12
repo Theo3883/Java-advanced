@@ -3,6 +3,7 @@ package org.vros.gateway;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,7 @@ import java.util.UUID;
  */
 @Slf4j
 @RestController
+@Profile("!scg")
 public class GatewayController {
 
     private final RestClient restClient;
@@ -65,8 +67,9 @@ public class GatewayController {
 
         String query = request.getQueryString();
         String target = baseUrl + path + (query == null ? "" : "?" + query);
-        String requestId = request.getHeader("X-Request-Id");
-        if (requestId == null || requestId.isBlank()) {
+        String requestId = firstNonBlank(
+                request.getHeader("X-Correlation-Id"), request.getHeader("X-Request-Id"));
+        if (requestId == null) {
             requestId = UUID.randomUUID().toString();
         }
 
@@ -85,6 +88,7 @@ public class GatewayController {
                 responseHeaders.remove(HttpHeaders.CONTENT_LENGTH);
                 responseHeaders.remove(HttpHeaders.CONNECTION);
                 responseHeaders.set("X-Request-Id", finalRequestId);
+                responseHeaders.set("X-Correlation-Id", finalRequestId);
                 return new ResponseEntity<>(clientResponse.getBody().readAllBytes(),
                         responseHeaders, clientResponse.getStatusCode());
             });
@@ -106,12 +110,23 @@ public class GatewayController {
         request.getHeaderNames().asIterator().forEachRemaining(name -> {
             String lower = name.toLowerCase();
             if (lower.equals("host") || lower.equals("content-length") || lower.equals("connection")
-                    || lower.equals("transfer-encoding") || lower.equals("x-request-id")) {
+                    || lower.equals("transfer-encoding") || lower.equals("x-request-id")
+                    || lower.equals("x-correlation-id")) {
                 return;
             }
             request.getHeaders(name).asIterator().forEachRemaining(value -> headers.add(name, value));
         });
         headers.set("X-Request-Id", requestId);
+        headers.set("X-Correlation-Id", requestId);
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
     }
 
     private ResponseEntity<byte[]> problem(HttpStatus status, String detail) {

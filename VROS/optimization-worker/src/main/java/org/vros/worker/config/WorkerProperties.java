@@ -3,9 +3,15 @@ package org.vros.worker.config;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 
+/**
+ * Worker tuning knobs. {@link RefreshScope} lets Spring Cloud Config apply changes after
+ * {@code POST /actuator/refresh} without restarting the worker.
+ */
 @Getter
 @Setter
+@RefreshScope
 @ConfigurationProperties(prefix = "vros.worker")
 public class WorkerProperties {
 

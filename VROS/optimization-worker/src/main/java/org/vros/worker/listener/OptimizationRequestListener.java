@@ -3,6 +3,8 @@ package org.vros.worker.listener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.common.header.Header;
+import org.slf4j.MDC;
 import org.springframework.kafka.annotation.BackOff;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.annotation.RetryableTopic;
@@ -13,6 +15,8 @@ import org.springframework.stereotype.Component;
 import org.vros.contracts.optimization.OptimizationRequestEvent;
 import org.vros.worker.exception.UnsupportedSchemaVersionException;
 import org.vros.worker.service.OptimizationOrchestrator;
+
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @Component
@@ -37,16 +41,32 @@ public class OptimizationRequestListener {
             groupId = "${vros.kafka.groups.worker}",
             concurrency = "${vros.worker.listener-concurrency:3}")
     public void onRequest(ConsumerRecord<String, OptimizationRequestEvent> record) {
-        log.debug("Received optimization request topic={} partition={} offset={} key={}",
-                record.topic(), record.partition(), record.offset(), record.key());
-        if (record.value() == null) {
-            // The ErrorHandlingDeserializer stored the failure in the headers and delivered a
-            // null value. Re-throw a DeserializationException so the excluded path sends it
-            // straight to the DLT instead of retrying an unreadable payload.
-            throw new DeserializationException(
-                    "Unreadable optimization request payload", null, false,
-                    new IllegalArgumentException("Missing OptimizationRequestEvent value"));
+        String correlationId = header(record, "X-Correlation-Id");
+        if (correlationId == null && record.value() != null && record.value().jobId() != null) {
+            correlationId = record.value().jobId().toString();
         }
-        orchestrator.handle(record.value());
+        if (correlationId != null) {
+            MDC.put("correlationId", correlationId);
+        }
+        try {
+            log.debug("Received optimization request topic={} partition={} offset={} key={}",
+                    record.topic(), record.partition(), record.offset(), record.key());
+            if (record.value() == null) {
+                // The ErrorHandlingDeserializer stored the failure in the headers and delivered a
+                // null value. Re-throw a DeserializationException so the excluded path sends it
+                // straight to the DLT instead of retrying an unreadable payload.
+                throw new DeserializationException(
+                        "Unreadable optimization request payload", null, false,
+                        new IllegalArgumentException("Missing OptimizationRequestEvent value"));
+            }
+            orchestrator.handle(record.value());
+        } finally {
+            MDC.remove("correlationId");
+        }
+    }
+
+    private String header(ConsumerRecord<?, ?> record, String name) {
+        Header header = record.headers().lastHeader(name);
+        return header == null ? null : new String(header.value(), StandardCharsets.UTF_8);
     }
 }

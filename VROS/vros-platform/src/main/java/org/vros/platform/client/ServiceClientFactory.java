@@ -1,13 +1,22 @@
 package org.vros.platform.client;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 
 @Component
 public class ServiceClientFactory {
 
+    /**
+     * Bean name of the builder used for service-to-service calls. The default profile resolves
+     * it to a plain builder; the cloud profile resolves it to the {@code @LoadBalanced} builder.
+     */
+    public static final String REST_CLIENT_BUILDER_BEAN = "vrosServiceRestClientBuilder";
+
+    private final RestClient.Builder restClientBuilder;
     private final Duration connectTimeout;
     private final Duration readTimeout;
     private final int retryMaxAttempts;
@@ -21,6 +30,7 @@ public class ServiceClientFactory {
     private final String internalToken;
 
     public ServiceClientFactory(
+            @Qualifier(REST_CLIENT_BUILDER_BEAN) RestClient.Builder restClientBuilder,
             @Value("${vros.client.connect-timeout:500ms}") Duration connectTimeout,
             @Value("${vros.client.read-timeout:2s}") Duration readTimeout,
             @Value("${vros.client.retry-max-attempts:3}") int retryMaxAttempts,
@@ -32,6 +42,7 @@ public class ServiceClientFactory {
             @Value("${vros.client.rate-limit-for-period:50}") int rateLimitForPeriod,
             @Value("${vros.client.rate-limit-refresh:1s}") Duration rateLimitRefresh,
             @Value("${vros.security.internal-token:}") String internalToken) {
+        this.restClientBuilder = restClientBuilder;
         this.connectTimeout = connectTimeout;
         this.readTimeout = readTimeout;
         this.retryMaxAttempts = retryMaxAttempts;
@@ -49,6 +60,7 @@ public class ServiceClientFactory {
         return new ServiceClient(
                 serviceName,
                 baseUrl,
+                restClientBuilder,
                 connectTimeout,
                 readTimeout,
                 retryMaxAttempts,

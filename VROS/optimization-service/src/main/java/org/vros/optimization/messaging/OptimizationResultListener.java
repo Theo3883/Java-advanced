@@ -20,11 +20,13 @@ public class OptimizationResultListener {
             groupId = "${vros.kafka.groups.api}",
             containerFactory = "optimizationListenerContainerFactory")
     public void onResult(ConsumerRecord<String, OptimizationResultEvent> record) {
-        if (record.value() == null) {
-            log.error("Unreadable optimization result key={} partition={} offset={}",
-                    record.key(), record.partition(), record.offset());
-            return;
-        }
-        optimizationService.handleResult(record.value());
+        KafkaCorrelation.runWithCorrelation(record, () -> {
+            if (record.value() == null) {
+                log.error("Unreadable optimization result key={} partition={} offset={}",
+                        record.key(), record.partition(), record.offset());
+                return;
+            }
+            optimizationService.handleResult(record.value());
+        });
     }
 }

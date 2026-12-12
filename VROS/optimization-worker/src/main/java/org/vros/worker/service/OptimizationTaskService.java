@@ -1,7 +1,9 @@
 package org.vros.worker.service;
 
+import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.vros.contracts.optimization.AckStatus;
@@ -10,8 +12,10 @@ import org.vros.contracts.optimization.OptimizationResultEvent;
 import org.vros.worker.config.AsyncConfig;
 import org.vros.worker.config.WorkerProperties;
 import org.vros.worker.metrics.WorkerMetrics;
+import org.vros.worker.solver.NearestNeighborVrpSolver;
 import org.vros.worker.solver.VrpSolver;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -38,6 +42,9 @@ public class OptimizationTaskService {
     public CompletableFuture<Void> solveAsync(OptimizationRequestEvent request) {
         long startedAt = System.currentTimeMillis();
         UUID jobId = request.jobId();
+        Map<String, String> previousMdc = MDC.getCopyOfContextMap();
+        MDC.put("jobId", jobId.toString());
+        MDC.put("scenarioId", String.valueOf(request.scenarioId()));
         metrics.inflightStarted();
         try {
             ProgressThrottle throttle = new ProgressThrottle(jobId);
@@ -61,6 +68,11 @@ public class OptimizationTaskService {
             metrics.jobFailed("solver");
         } finally {
             metrics.inflightFinished();
+            if (previousMdc == null) {
+                MDC.clear();
+            } else {
+                MDC.setContextMap(previousMdc);
+            }
         }
         return CompletableFuture.completedFuture(null);
     }
@@ -68,11 +80,22 @@ public class OptimizationTaskService {
     private OptimizationResultEvent solveWithRetry(
             OptimizationRequestEvent request, ProgressThrottle throttle) {
         int attempts = Math.max(1, properties.getMaxSolverAttempts());
+        int deliveries = request.deliveries() == null ? 0 : request.deliveries().size();
         RuntimeException lastFailure = null;
         for (int attempt = 1; attempt <= attempts; attempt++) {
+            // Time only the algorithm invocation, not the retry backoff or Kafka publishing.
+            Timer.Sample algorithmSample =
+                    metrics.algorithmStarted(NearestNeighborVrpSolver.ALGORITHM, deliveries);
+            log.debug("Starting algorithm attempt {}/{} for job {} ({} deliveries, size={})",
+                    attempt, attempts, request.jobId(), deliveries, WorkerMetrics.sizeBucket(deliveries));
             try {
-                return solver.solve(request, throttle::publish);
+                OptimizationResultEvent result = solver.solve(request, throttle::publish);
+                metrics.algorithmFinished(
+                        algorithmSample, NearestNeighborVrpSolver.ALGORITHM, deliveries, true);
+                return result;
             } catch (RuntimeException ex) {
+                metrics.algorithmFinished(
+                        algorithmSample, NearestNeighborVrpSolver.ALGORITHM, deliveries, false);
                 lastFailure = ex;
                 metrics.jobRetried();
                 log.warn("Solver attempt {}/{} failed for job {}", attempt, attempts, request.jobId(), ex);
