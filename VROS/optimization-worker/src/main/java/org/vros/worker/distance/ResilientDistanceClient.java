@@ -27,6 +27,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -68,6 +69,12 @@ public class ResilientDistanceClient implements DistanceClient {
 
     public static final String NAME = "vrosDistanceService";
 
+    /**
+     * Bean name of the builder used for distance calls. The default profile resolves it to a
+     * plain builder; the cloud profile resolves it to the {@code @LoadBalanced} builder.
+     */
+    public static final String REST_CLIENT_BUILDER_BEAN = "vrosDistanceRestClientBuilder";
+
     private final DistanceServiceProperties properties;
     private final RestClient restClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -89,7 +96,9 @@ public class ResilientDistanceClient implements DistanceClient {
     private final Counter attempts;
     private final Timer remoteLatency;
 
-    public ResilientDistanceClient(DistanceServiceProperties properties, MeterRegistry meterRegistry) {
+    public ResilientDistanceClient(DistanceServiceProperties properties,
+                                   MeterRegistry meterRegistry,
+                                   @Qualifier(REST_CLIENT_BUILDER_BEAN) RestClient.Builder restClientBuilder) {
         this.properties = properties;
         this.resilienceEnabled = new AtomicBoolean(properties.getResilience().isEnabled());
 
@@ -98,7 +107,7 @@ public class ResilientDistanceClient implements DistanceClient {
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.getReadTimeout());
-        this.restClient = RestClient.builder()
+        this.restClient = restClientBuilder.clone()
                 .baseUrl(properties.getBaseUrl())
                 .requestFactory(requestFactory)
                 .build();
@@ -176,6 +185,8 @@ public class ResilientDistanceClient implements DistanceClient {
                 .register(meterRegistry);
         this.remoteLatency = Timer.builder("vros.distance.client.latency")
                 .description("Remote distance call latency")
+                .publishPercentiles(0.5, 0.95, 0.99)
+                .publishPercentileHistogram()
                 .register(meterRegistry);
 
         this.circuitBreaker.getEventPublisher().onStateTransition(event -> {

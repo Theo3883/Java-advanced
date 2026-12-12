@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 15s
+  external_labels:
+    environment: dev
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: vros
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - api-gateway:8080
+          - identity-service:8080
+          - customer-service:8080
+          - fleet-service:8080
+          - delivery-service:8080
+          - scenario-service:8080
+          - optimization-service:8080
+          - optimization-worker:8080
+          - vros-distance-service:8080
+          - notification-service:8080
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

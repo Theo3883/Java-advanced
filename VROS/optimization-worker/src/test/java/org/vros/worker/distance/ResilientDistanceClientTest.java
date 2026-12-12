@@ -6,6 +6,7 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -236,7 +237,8 @@ class ResilientDistanceClientTest {
         properties.getResilience().getRateLimiter().setLimitForPeriod(100);
         properties.getResilience().getRateLimiter().setLimitRefreshPeriod(Duration.ofSeconds(1));
         customizer.accept(properties);
-        return new ResilientDistanceClient(properties, new SimpleMeterRegistry());
+        return new ResilientDistanceClient(
+                properties, new SimpleMeterRegistry(), RestClient.builder());
     }
 
     private void handle(HttpExchange exchange) throws IOException {

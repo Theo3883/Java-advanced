@@ -19,6 +19,8 @@ Vehicle Routing Optimization System, split into independently deployable service
 | `demo-ui` | 8091 | Dashboard | None |
 
 Infrastructure: PostgreSQL `5432`, Keycloak `8081`, Kafka `9092`, Kafka UI `8090`.
+Observability: Prometheus `9090`, Grafana `3000`, Alertmanager `9093`.
+Advanced overlay: Eureka `8761`, Config Server `8888`, Vault `8200`.
 
 Each service owns its database. There are no cross-database foreign keys. Synchronous
 service-to-service reads go through `vros-platform`'s resilient REST client (timeouts, retry,
@@ -78,6 +80,90 @@ curl -X PUT http://localhost:8080/api/v1/distance/fault \
 
 Cross-service resilience can be demonstrated by stopping `customer-service` and creating a
 delivery; the delivery service returns `503` with a `ProblemDetail` instead of hanging.
+
+## Observability and monitoring
+
+Every service exposes Actuator and Micrometer Prometheus endpoints:
+
+```bash
+curl -s http://localhost:8082/actuator/health | jq
+curl -s http://localhost:8082/actuator/metrics/vros.optimization.algorithm.duration | jq
+curl -s http://localhost:8082/actuator/prometheus | grep vros_optimization
+```
+
+The worker records:
+
+* `vros.optimization.algorithm.invocations{algorithm,outcome,size}` — one per solver run.
+* `vros.optimization.algorithm.duration{algorithm,outcome,size}` — solver-only duration.
+* `vros.optimization.solve.duration` — end-to-end asynchronous task duration.
+* `vros.optimization.jobs.submitted|completed|failed|retried|dead_lettered`.
+* `vros.optimization.inflight` — currently executing solver tasks.
+
+Prometheus, Grafana and Alertmanager start with the normal stack:
+
+```bash
+docker compose up -d prometheus alertmanager grafana
+open http://localhost:9090   # Prometheus targets/rules
+open http://localhost:3000   # Grafana, admin/admin, dashboard "VROS Optimization & JVM"
+open http://localhost:9093   # Alertmanager
+```
+
+The provisioned dashboard shows request rate, algorithm p50/p95/p99 by problem size,
+end-to-end latency, in-flight tasks, JVM heap/GC, failures and Kafka lag. Alerts fire when
+heap > 85% or algorithm p95 > 5 seconds.
+
+Compare problem sizes:
+
+```bash
+SCENARIO_IDS="1 2 3" JOBS=20 OUT=docs/benchmark-results.md \
+  ./scripts/benchmark-problem-sizes.sh
+```
+
+Structured logs and correlation ids:
+
+```bash
+SPRING_PROFILES_ACTIVE=dev,structured docker compose up -d
+docker compose logs -f optimization-worker | jq
+# correlationId/jobId are top-level ECS fields; every HTTP response also returns
+# X-Correlation-Id and X-Request-Id.
+```
+
+Full details: `docs/observability-and-cloud-plan.md`.
+
+## Advanced: discovery, config and Vault
+
+Use the overlay to add Eureka, Spring Cloud Config, Vault, Spring Cloud Gateway `lb://`
+routes and a second distance-service replica:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.advanced.yml up -d --build
+
+open http://localhost:8761       # Eureka: all services + two distance instances
+open http://localhost:8888/optimization-worker/dev
+curl -s -H "X-Vault-Token: root" http://localhost:8200/v1/secret/data/vros | jq
+```
+
+Verify gateway load balancing (the distance service returns `X-Instance-Id`):
+
+```bash
+for i in $(seq 1 10); do
+  curl -s -D - -o /dev/null http://localhost:8080/api/v1/distance/fault \
+    | grep -i '^x-instance-id:'
+done
+```
+
+Refresh worker configuration without a restart:
+
+```bash
+# edit vros.worker.simulated-delay-ms in config-repo/optimization-worker-dev.properties
+curl -X POST http://localhost:8082/actuator/refresh
+```
+
+The `docker-compose.advanced.yml` overlay sets `SPRING_PROFILES_ACTIVE=dev,cloud` (and
+`dev,scg,cloud` for the gateway). In that profile the worker and the services with
+service-to-service clients resolve dependencies through Eureka (`lb`-style service ids)
+instead of fixed host/port URLs. Without the overlay, all cloud features stay disabled and
+the original custom gateway keeps working.
 
 ## Migration
 

@@ -26,13 +26,15 @@ public class OptimizationResultDlqListener {
             groupId = "${vros.kafka.groups.api-dlq}",
             containerFactory = "resultsDltListenerContainerFactory")
     public void onDeadLetter(ConsumerRecord<String, byte[]> record) {
-        UUID jobId = parseUuid(record.key());
-        String reason = firstHeader(record);
-        log.error("Dead-lettered result key={} jobId={} reason={}", record.key(), jobId, reason);
-        if (jobId != null) {
-            optimizationService.markDeadLettered(jobId,
-                    "Result dead-lettered after retries: " + (reason == null ? "unknown error" : reason));
-        }
+        KafkaCorrelation.runWithCorrelation(record, () -> {
+            UUID jobId = parseUuid(record.key());
+            String reason = firstHeader(record);
+            log.error("Dead-lettered result key={} jobId={} reason={}", record.key(), jobId, reason);
+            if (jobId != null) {
+                optimizationService.markDeadLettered(jobId,
+                        "Result dead-lettered after retries: " + (reason == null ? "unknown error" : reason));
+            }
+        });
     }
 
     private String firstHeader(ConsumerRecord<?, ?> record) {

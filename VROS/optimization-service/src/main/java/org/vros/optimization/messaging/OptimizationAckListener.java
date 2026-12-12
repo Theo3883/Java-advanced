@@ -20,11 +20,13 @@ public class OptimizationAckListener {
             groupId = "${vros.kafka.groups.api}",
             containerFactory = "optimizationListenerContainerFactory")
     public void onAck(ConsumerRecord<String, OptimizationAckEvent> record) {
-        if (record.value() == null) {
-            log.warn("Skipping unreadable ACK key={} partition={} offset={}",
-                    record.key(), record.partition(), record.offset());
-            return;
-        }
-        optimizationService.handleAck(record.value());
+        KafkaCorrelation.runWithCorrelation(record, () -> {
+            if (record.value() == null) {
+                log.warn("Skipping unreadable ACK key={} partition={} offset={}",
+                        record.key(), record.partition(), record.offset());
+                return;
+            }
+            optimizationService.handleAck(record.value());
+        });
     }
 }

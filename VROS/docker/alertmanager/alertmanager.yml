@@ -1,0 +1,18 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: vros-default
+  group_by: [alertname, application]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  # Demo receiver: alerts are visible in Alertmanager and Grafana without external
+  # credentials. Replace or extend with Slack/Teams/e-mail/PagerDuty for real notification.
+  - name: vros-default
+    webhook_configs:
+      - url: http://host.docker.internal:5001/vros-alerts
+        send_resolved: true
+        max_alerts: 0

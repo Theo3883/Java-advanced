@@ -43,6 +43,7 @@ public class ServiceClient {
 
     public ServiceClient(String serviceName,
                          String baseUrl,
+                         RestClient.Builder restClientBuilder,
                          Duration connectTimeout,
                          Duration readTimeout,
                          int retryMaxAttempts,
@@ -62,7 +63,7 @@ public class ServiceClient {
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(readTimeout);
-        this.restClient = RestClient.builder()
+        this.restClient = restClientBuilder.clone()
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
                 .build();

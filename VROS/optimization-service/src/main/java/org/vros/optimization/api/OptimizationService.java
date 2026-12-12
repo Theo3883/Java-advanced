@@ -3,27 +3,36 @@ package org.vros.optimization.api;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.header.internals.RecordHeader;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.vros.contracts.optimization.*;
+import org.vros.observability.CorrelationIdFilter;
 import org.vros.optimization.domain.*;
 import org.vros.platform.client.ServiceClient;
 import org.vros.platform.exception.OptimizationJobNotReadyException;
 import org.vros.platform.exception.OptimizationSubmissionException;
 import org.vros.platform.exception.ResourceNotFoundException;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class OptimizationService {
+
+    public static final String CORRELATION_HEADER = "X-Correlation-Id";
 
     private final OptimizationJobRepository jobRepository;
     private final OptimizationSolutionRepository solutionRepository;
@@ -54,11 +63,22 @@ public class OptimizationService {
         job = jobRepository.save(job);
 
         try {
-            kafkaTemplate.send(requestsTopic, job.getId().toString(), toRequest(problem, job.getId(), now))
-                    .get(5, TimeUnit.SECONDS);
+            ProducerRecord<String, Object> record = new ProducerRecord<>(
+                    requestsTopic, job.getId().toString(), toRequest(problem, job.getId(), now));
+            // Keep the caller's correlation id across the Kafka hop. The job id is the fallback
+            // when the request did not pass through the HTTP filter (for example a CLI call).
+            String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
+            if (correlationId == null || correlationId.isBlank()) {
+                correlationId = job.getId().toString();
+            }
+            record.headers().add(new RecordHeader(
+                    CORRELATION_HEADER, correlationId.getBytes(StandardCharsets.UTF_8)));
+            kafkaTemplate.send(record).get(5, TimeUnit.SECONDS);
             job.setStatus(OptimizationJobStatus.QUEUED);
             job.setPhase("QUEUED");
             job.setUpdatedAt(Instant.now());
+            log.info("Submitted optimization job {} for scenario {} ({} deliveries, {} vehicles)",
+                    job.getId(), scenarioId, problem.deliveries().size(), problem.vehicles().size());
             return jobRepository.save(job);
         } catch (Exception ex) {
             job.setStatus(OptimizationJobStatus.SUBMISSION_FAILED);

@@ -20,11 +20,13 @@ public class OptimizationProgressListener {
             groupId = "${vros.kafka.groups.api}",
             containerFactory = "optimizationListenerContainerFactory")
     public void onProgress(ConsumerRecord<String, OptimizationProgressEvent> record) {
-        if (record.value() == null) {
-            log.warn("Skipping unreadable progress key={} partition={} offset={}",
-                    record.key(), record.partition(), record.offset());
-            return;
-        }
-        optimizationService.handleProgress(record.value());
+        KafkaCorrelation.runWithCorrelation(record, () -> {
+            if (record.value() == null) {
+                log.warn("Skipping unreadable progress key={} partition={} offset={}",
+                        record.key(), record.partition(), record.offset());
+                return;
+            }
+            optimizationService.handleProgress(record.value());
+        });
     }
 }
