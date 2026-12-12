@@ -16,7 +16,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U postgres -d vros"]
       interval: 3s
       timeout: 3s
-      retries: 5
+      retries: 10
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
@@ -80,6 +80,344 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     depends_on:
       kafka:
+        condition: service_healthy
+
+  vros-distance-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: vros-distance-service
+    image: vros-distance-service:local
+    container_name: vros-distance-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      DISTANCE_SLOW_DELAY_MS: 1500
+    ports:
+      - "8083:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  optimization-worker:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: optimization-worker
+    image: optimization-worker:local
+    container_name: vros-optimization-worker
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      DISTANCE_SERVICE_URL: http://vros-distance-service:8080
+      DISTANCE_CONNECT_TIMEOUT: 500ms
+      DISTANCE_READ_TIMEOUT: 2s
+      DISTANCE_TIMEOUT: 800ms
+      DISTANCE_RETRY_MAX_ATTEMPTS: 3
+      DISTANCE_CB_MIN_CALLS: 5
+      DISTANCE_CB_OPEN_WAIT: 5s
+      DISTANCE_CB_HALF_OPEN_CALLS: 1
+      DISTANCE_BULKHEAD_MAX_CONCURRENT: 3
+      DISTANCE_RATE_LIMIT: 5
+      DISTANCE_RATE_LIMIT_REFRESH: 1s
+    ports:
+      - "8082:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      vros-distance-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: identity-service
+    image: identity-service:local
+    container_name: identity-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_identity
+      DB_USER: postgres
+      DB_PASS: postgres
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+      CUSTOMER_SERVICE_URL: http://customer-service:8080
+    ports:
+      - "8085:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: customer-service
+    image: customer-service:local
+    container_name: customer-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_customer
+      DB_USER: postgres
+      DB_PASS: postgres
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+    ports:
+      - "8086:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  fleet-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: fleet-service
+    image: fleet-service:local
+    container_name: fleet-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_fleet
+      DB_USER: postgres
+      DB_PASS: postgres
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+    ports:
+      - "8087:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  delivery-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: delivery-service
+    image: delivery-service:local
+    container_name: delivery-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_delivery
+      DB_USER: postgres
+      DB_PASS: postgres
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+      CUSTOMER_SERVICE_URL: http://customer-service:8080
+      FLEET_SERVICE_URL: http://fleet-service:8080
+    ports:
+      - "8084:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  scenario-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: scenario-service
+    image: scenario-service:local
+    container_name: scenario-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_scenario
+      DB_USER: postgres
+      DB_PASS: postgres
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+      FLEET_SERVICE_URL: http://fleet-service:8080
+      DELIVERY_SERVICE_URL: http://delivery-service:8080
+    ports:
+      - "8089:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+      delivery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  optimization-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: optimization-service
+    image: optimization-service:local
+    container_name: optimization-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/vros_optimization
+      DB_USER: postgres
+      DB_PASS: postgres
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+      SCENARIO_SERVICE_URL: http://scenario-service:8080
+    ports:
+      - "8092:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      scenario-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: notification-service
+    image: notification-service:local
+    container_name: notification-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: dev
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/vros
+      VROS_INTERNAL_TOKEN: vros-internal-dev
+    ports:
+      - "8093:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+      args:
+        MODULE: api-gateway
+    image: api-gateway:local
+    container_name: vros-api-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      IDENTITY_SERVICE_URL: http://identity-service:8080
+      CUSTOMER_SERVICE_URL: http://customer-service:8080
+      FLEET_SERVICE_URL: http://fleet-service:8080
+      DELIVERY_SERVICE_URL: http://delivery-service:8080
+      SCENARIO_SERVICE_URL: http://scenario-service:8080
+      OPTIMIZATION_SERVICE_URL: http://optimization-service:8080
+      DISTANCE_SERVICE_URL: http://vros-distance-service:8080
+      WORKER_SERVICE_URL: http://optimization-worker:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      identity-service:
+        condition: service_healthy
+      customer-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+      delivery-service:
+        condition: service_healthy
+      scenario-service:
+        condition: service_healthy
+      optimization-service:
+        condition: service_healthy
+      vros-distance-service:
+        condition: service_healthy
+      optimization-worker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  demo-ui:
+    build:
+      context: docker/demo-ui
+      dockerfile: Dockerfile
+    image: vros-demo-ui:local
+    container_name: vros-demo-ui
+    restart: unless-stopped
+    ports:
+      - "8091:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      notification-service:
         condition: service_healthy
 
 volumes:

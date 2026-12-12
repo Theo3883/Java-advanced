@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+**/target
+**/.DS_Store
+**/data
+docs
+http
+scripts
+*.log
+jmh-result.text
+.env.local
