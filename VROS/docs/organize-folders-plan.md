@@ -66,22 +66,11 @@ VROS/
 └── .gitignore
 ```
 
-Inside each service:
-
-```text
-<service>/src/main/java/org/vros/<service>/
-├── api/
-│   ├── controller/
-│   └── dto/
-├── application/                  # services/orchestration and mappers
-├── domain/
-├── client/
-├── config/
-├── security/
-└── messaging/
-```
-
-Use only the folders a service actually needs; do not create empty packages.
+Each microservice stays a self-contained unit. The existing internal package layout
+(`api`, `domain`, `client`, `security`, `config`, `messaging`) is already service-local and
+is kept as-is; this plan does not introduce a shared layered structure or move code
+between services. Only move files inside a service when a single package mixes clearly
+unrelated responsibilities.
 
 ## Phase 0 - Cleanup and guardrails
 
@@ -130,38 +119,34 @@ Verification: `docker compose config`, `./mvnw verify`, README links/paths resol
 4. Keep behavior identical; verify the dashboard at `http://localhost:8091` and run the
    "Seed demo data + optimize" flow.
 
-## Phase 3 - Tidy Java packages inside services
+## Phase 3 - Optional: group Maven modules by service role
 
-Apply consistently to all services (`identity`, `customer`, `fleet`, `delivery`,
-`scenario`, `optimization`, `notification`, `optimization-worker`,
-`vros-distance-service`, `api-gateway`, plus shared libs where it helps):
-
-1. Separate `api` into `api/controller` and `api/dto`; keep internal controllers with the
-   public controllers or under `api/internal/`.
-2. Move application services and mappers from `api` into `application/`.
-3. Split `optimization-worker`'s `distance` package into `distance/client`,
-   `distance/api`, `distance/config` and `distance/dto` (or `distance/domain`).
-4. Move `vros-distance-service` root classes into `domain/` and `api/` so it matches the
-   other services.
-5. Place exceptions in a consistent location (`exception/` or beside the feature package).
-6. Mirror package changes in `src/test/java`.
-
-Keep `org.vros.<service>` as the base package so Spring component scanning and existing
-`@SpringBootApplication` classes keep working. Prefer package moves with no logic changes.
-
-Verification: `./mvnw verify` (includes ArchUnit/Modulith tests where present); review
-that `docs/modulith` generation still matches package names.
-
-## Phase 4 - Optional: group Maven modules by role
-
-This is the largest churn and is best done only after phases 0-3.
+This is the main structural change and is best done only after phases 0-2. It organizes the
+repository around the microservices themselves, without changing package structure inside
+any service.
 
 1. Move deployable services to `services/<name>/` and shared libraries to `libs/<name>/`.
 2. Update the parent `pom.xml` `<modules>`, each child `pom.xml` `<relativePath>` if the
    parent location changes, Dockerfile `COPY` paths, compose build contexts and scripts.
 3. Update IDE module references and README service table paths.
-4. If the churn outweighs the benefit, stop after Phase 3 and keep modules at root; the
+4. If the churn outweighs the benefit, stop after Phase 2 and keep modules at root; the
    repository is still readable.
+
+Verification: `./mvnw clean verify`, `docker compose build`, smoke calls from README.
+
+## Phase 4 - Optional service-internal tidy-ups
+
+Only if a specific service is still hard to navigate, without enforcing a common layered
+layout across services:
+
+1. `vros-distance-service`: its classes live directly in `org.vros.distance`; group them
+   into feature folders if it helps.
+2. `optimization-worker`: the `distance` package mixes client, config, DTOs, controller and
+   exceptions; split only that package if it becomes confusing.
+3. Keep `org.vros.<service>` as the base package and mirror any moves in
+   `src/test/java`.
+
+Verification: `./mvnw verify` (includes ArchUnit/Modulith tests where present).
 
 Verification: `./mvnw clean verify`, `docker compose build`, smoke calls from README.
 
@@ -172,8 +157,8 @@ Verification: `./mvnw clean verify`, `docker compose build`, smoke calls from RE
 | 0 | Low | `.gitignore`, root stale artifacts |
 | 1 | Low | `docs/`, `docker/`, `deploy/`, `README.md`, compose |
 | 2 | Medium | `demo-ui`, nginx/Dockerfile/compose |
-| 3 | Medium | Java packages and tests across services |
-| 4 | High | `pom.xml` files, Docker build contexts, scripts, IDE config |
+| 3 | High | `pom.xml` files, Docker build contexts, scripts, IDE config |
+| 4 | Low | Optional, isolated per service |
 
-Recommended first deliverable: Phases 0-1 as one change, then Phase 2, then Phase 3 per
-service or in small batches, with Phase 4 decided afterwards.
+Recommended first deliverable: Phases 0-1 as one change, then Phase 2, then Phase 3 if
+the service grouping is worth the build-path churn. Phase 4 is optional.
