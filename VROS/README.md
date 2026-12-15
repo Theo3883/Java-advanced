@@ -81,7 +81,7 @@ delivery; the delivery service returns `503` with a `ProblemDetail` instead of h
 
 ## Migration
 
-The migration plan is in `docs/monolith-to-microservices-plan.md`. The old monolith
+The migration plan is in `docs/architecture/monolith-to-microservices.md`. The old monolith
 (`vros-app`) and its shared domain/application/infrastructure modules have been removed.
 To copy data once from the old `vros` database, start the stack, then run:
 

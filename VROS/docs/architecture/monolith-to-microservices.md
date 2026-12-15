@@ -402,12 +402,12 @@ Keep:
 Update:
 
 - root `pom.xml` modules
-- `docker/app.Dockerfile` module list
+- `deploy/app.Dockerfile` module list
 - `docker-compose.yml` (remove `vros-app`, add all services, update `demo-ui` dependencies)
-- `docker/init/` database creation scripts
+- `deploy/docker/init/` database creation scripts
 - `docker/demo-ui/nginx.conf` and dashboard text
 - `http/*.http` base URLs
-- `docs/microservices-resilience.md` and this plan
+- `docs/architecture/microservices-resilience.md` and this plan
 - any scripts that start `vros-app`
 
 Remove obsolete artifacts:
@@ -425,7 +425,7 @@ Exit criteria: `rg 'vros-app'` returns only historical documentation, and
    development:
    `vros_identity`, `vros_customer`, `vros_fleet`, `vros_delivery`, `vros_scenario`,
    `vros_optimization`.
-2. Add a `docker/init/02-service-databases.sql` script that creates the databases and
+2. Add a `deploy/docker/init/02-service-databases.sql` script that creates the databases and
    roles.
 3. Add Liquibase changelogs per service, based on the old schema but without cross-database
    foreign keys.

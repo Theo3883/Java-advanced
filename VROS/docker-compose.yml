@@ -11,7 +11,7 @@ services:
       - "5432:5432"
     volumes:
       - vros_pgdata:/var/lib/postgresql/data
-      - ./docker/init:/docker-entrypoint-initdb.d:ro
+      - ./deploy/docker/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d vros"]
       interval: 3s
@@ -31,7 +31,7 @@ services:
     ports:
       - "8081:8080"
     volumes:
-      - ./docker/keycloak/realm-vros.json:/opt/keycloak/data/import/realm-vros.json:ro
+      - ./deploy/docker/keycloak/realm-vros.json:/opt/keycloak/data/import/realm-vros.json:ro
     depends_on:
       db:
         condition: service_healthy
@@ -85,7 +85,7 @@ services:
   vros-distance-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: vros-distance-service
     image: vros-distance-service:local
@@ -106,7 +106,7 @@ services:
   optimization-worker:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: optimization-worker
     image: optimization-worker:local
@@ -143,7 +143,7 @@ services:
   identity-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: identity-service
     image: identity-service:local
@@ -173,7 +173,7 @@ services:
   customer-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: customer-service
     image: customer-service:local
@@ -202,7 +202,7 @@ services:
   fleet-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: fleet-service
     image: fleet-service:local
@@ -231,7 +231,7 @@ services:
   delivery-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: delivery-service
     image: delivery-service:local
@@ -266,7 +266,7 @@ services:
   scenario-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: scenario-service
     image: scenario-service:local
@@ -301,7 +301,7 @@ services:
   optimization-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: optimization-service
     image: optimization-service:local
@@ -336,7 +336,7 @@ services:
   notification-service:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: notification-service
     image: notification-service:local
@@ -363,7 +363,7 @@ services:
   api-gateway:
     build:
       context: .
-      dockerfile: docker/app.Dockerfile
+      dockerfile: deploy/app.Dockerfile
       args:
         MODULE: api-gateway
     image: api-gateway:local

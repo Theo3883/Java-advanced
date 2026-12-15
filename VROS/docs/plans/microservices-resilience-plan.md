@@ -107,7 +107,7 @@ RateLimiter -> Bulkhead -> CircuitBreaker -> Retry -> TimeLimiter -> HTTP call
 
 ## Docker and demos
 
-1. Add one multi-stage `docker/app.Dockerfile` with a `MODULE` build argument.
+1. Add one multi-stage `deploy/app.Dockerfile` with a `MODULE` build argument.
 2. Add `vros-app`, `optimization-worker`, `vros-distance-service`,
    `vros-delivery-request-service` and `demo-ui` to `docker-compose.yml`.
 3. Add a static dashboard served by nginx that proxies all services on one origin.

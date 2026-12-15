@@ -25,7 +25,7 @@ been replaced by independently deployable services behind an API gateway.
 Infrastructure: PostgreSQL `5432`, Keycloak `8081`, Kafka `9092`, Kafka UI `8090`.
 Each service owns a separate PostgreSQL database; there are no cross-database foreign keys.
 
-All application images are built by `docker/app.Dockerfile`. The Compose build passes the
+All application images are built by `deploy/app.Dockerfile`. The Compose build passes the
 Maven artifact id as the `MODULE` build argument.
 
 ## Compulsory part: remote distance service
