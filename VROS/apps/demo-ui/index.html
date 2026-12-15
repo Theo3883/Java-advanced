@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VROS microservices &amp; resilience dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+    <h1>VROS microservices &amp; resilience dashboard</h1>
+    <p>API gateway (8080) &middot; identity/customer/fleet/delivery/scenario/optimization services &middot; distance (8083) &middot; worker (8082). All calls are proxied through this page.</p>
+</header>
+<main>
+    <section class="card full" style="margin-bottom:16px">
+        <h2>Service health</h2>
+        <p class="hint">Actuator health endpoints, refreshed automatically every 10 seconds.</p>
+        <div class="status-grid" id="healthGrid"></div>
+        <div class="spacer"></div>
+        <button onclick="refreshHealth()">Refresh health</button>
+    </section>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Distance estimation</h2>
+            <p class="hint">Call the distance service directly, then through the worker's resilient client.</p>
+            <div class="row">
+                <div><label>From lat</label><input id="fromLat" value="44.4268"></div>
+                <div><label>From lng</label><input id="fromLng" value="26.1025"></div>
+                <div><label>To lat</label><input id="toLat" value="46.7712"></div>
+                <div><label>To lng</label><input id="toLng" value="23.6236"></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="row">
+                <button class="primary" onclick="directDistance()">Direct to distance service</button>
+                <button class="ok" onclick="workerDistance()">Through worker (resilient)</button>
+            </div>
+            <div class="error" id="distanceError"></div>
+            <pre id="distanceResult">No call yet.</pre>
+        </section>
+
+        <section class="card">
+            <h2>Fault injection</h2>
+            <p class="hint">Make the remote service slow, failing or unavailable. The worker should degrade to a local estimate.</p>
+            <label>Slow delay (ms)</label>
+            <input id="slowDelay" value="1500">
+            <div class="spacer"></div>
+            <div class="row">
+                <button class="ok" onclick="setFault('NONE')">NONE</button>
+                <button class="warn" onclick="setFault('SLOW')">SLOW</button>
+                <button class="danger" onclick="setFault('ERROR')">ERROR</button>
+                <button class="danger" onclick="setFault('UNAVAILABLE')">UNAVAILABLE</button>
+            </div>
+            <pre id="faultResult">Fault mode not read yet.</pre>
+        </section>
+
+        <section class="card">
+            <h2>Resilience toggle &amp; circuit breaker</h2>
+            <p class="hint">Compare protected and unprotected calls. The circuit breaker state is live from the worker.</p>
+            <div class="row">
+                <button class="ok" onclick="toggleResilience(true)">Resilience ON</button>
+                <button class="danger" onclick="toggleResilience(false)">Resilience OFF</button>
+                <button onclick="refreshWorkerStatus()">Refresh status</button>
+                <button class="warn" onclick="resetCircuit()">Reset breaker</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="breakerBadges" class="row"></div>
+            <pre id="workerStatus">Status not read yet.</pre>
+            <div class="spacer"></div>
+            <div class="row">
+                <div><label>Failure calls</label><input id="failureCalls" value="6"></div>
+                <button class="danger" onclick="runFailures()">Force repeated failures</button>
+                <button class="ok" onclick="recoverCircuit()">Recover (NONE + wait)</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Bulkhead &amp; rate limiter</h2>
+            <p class="hint">Server-side burst. Set the fault mode to SLOW to see bulkhead rejection; use a high concurrency and a tiny rate limit to see rate-limiter rejection.</p>
+            <div class="row">
+                <div><label>Requests</label><input id="burstRequests" value="12"></div>
+                <div><label>Concurrency</label><input id="burstConcurrency" value="12"></div>
+                <button class="primary" onclick="runBurst()">Run burst</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="burstSummary" class="small">No burst yet.</div>
+            <pre id="burstResult">No burst yet.</pre>
+        </section>
+
+        <section class="card full">
+            <h2>With vs without resilience</h2>
+            <p class="hint">The same failing remote service is called twice. With patterns the worker returns degraded local estimates; without them it reports failures.</p>
+            <div class="row">
+                <div><label>Requests per run</label><input id="compareRequests" value="10"></div>
+                <div><label>Concurrency</label><input id="compareConcurrency" value="10"></div>
+                <button class="primary" onclick="runComparison()">Run comparison</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="comparisonSummary" class="small">No comparison yet.</div>
+        </section>
+
+        <section class="card full">
+            <h2>Actuator / Resilience4j metrics</h2>
+            <p class="hint">Reads selected Micrometer meters from the worker. Prometheus output is available at <code>/worker/actuator/prometheus</code>.</p>
+            <button onclick="refreshMetrics()">Refresh metrics</button>
+            <div class="spacer"></div>
+            <div class="metrics" id="metricsGrid"></div>
+        </section>
+
+        <section class="card full">
+            <h2>End-to-end optimization</h2>
+            <p class="hint">Creates a depot, customer, vehicle, delivery and scenario through the gateway, then submits the scenario to the optimization service and polls the job.</p>
+            <div class="row">
+                <button class="primary" onclick="seedAndOptimize()">Seed demo data + optimize</button>
+                <button onclick="refreshDemoState()">Refresh last job</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="demoSummary" class="small">No demo run yet.</div>
+            <pre id="demoResult">No run yet.</pre>
+        </section>
+
+        <section class="card full">
+            <h2>Delivery request microservice</h2>
+            <p class="hint">A separate service with its own H2 file database and REST API. Create, list and cancel requests.</p>
+            <div class="row">
+                <div><label>Customer id</label><input id="drCustomer" value="42"></div>
+                <div><label>Quantity</label><input id="drQuantity" value="3"></div>
+                <div><label>Latitude</label><input id="drLat" value="44.4268"></div>
+                <div><label>Longitude</label><input id="drLng" value="26.1025"></div>
+                <div><label>Notes</label><input id="drNotes" value="Dashboard demo"></div>
+                <button class="primary" onclick="createDeliveryRequest()">Create</button>
+                <button onclick="refreshDeliveryRequests()">Refresh list</button>
+            </div>
+            <div class="spacer"></div>
+            <div id="deliveryTable"></div>
+            <div class="error" id="deliveryError"></div>
+        </section>
+    </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

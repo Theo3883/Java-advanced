@@ -18,18 +18,18 @@
     <description>Vehicle Routing Optimization System - Multi-Module Clean Architecture</description>
 
     <modules>
-        <module>vros-contracts</module>
-        <module>vros-platform</module>
-        <module>api-gateway</module>
-        <module>identity-service</module>
-        <module>customer-service</module>
-        <module>fleet-service</module>
-        <module>delivery-service</module>
-        <module>scenario-service</module>
-        <module>optimization-service</module>
-        <module>notification-service</module>
-        <module>optimization-worker</module>
-        <module>vros-distance-service</module>
+        <module>libs/vros-contracts</module>
+        <module>libs/vros-platform</module>
+        <module>services/api-gateway</module>
+        <module>services/identity-service</module>
+        <module>services/customer-service</module>
+        <module>services/fleet-service</module>
+        <module>services/delivery-service</module>
+        <module>services/scenario-service</module>
+        <module>services/optimization-service</module>
+        <module>services/notification-service</module>
+        <module>services/optimization-worker</module>
+        <module>services/vros-distance-service</module>
     </modules>
 
     <properties>

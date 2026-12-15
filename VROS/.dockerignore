@@ -8,5 +8,4 @@ docs
 http
 scripts
 *.log
-jmh-result.text
 .env.local

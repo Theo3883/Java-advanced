@@ -25,6 +25,20 @@ service-to-service reads go through `vros-platform`'s resilient REST client (tim
 circuit breaker, bulkhead, rate limiter). Internal endpoints are protected by a shared
 `X-Vros-Internal-Token` and are not routed by the gateway.
 
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `services/` | Deployable Spring Boot microservices |
+| `libs/` | Shared Maven libraries (`vros-contracts`, `vros-platform`) |
+| `apps/demo-ui/` | Static dashboard (`index.html`, `css/`, `js/`) |
+| `deploy/` | Multi-module Dockerfile and container init/Keycloak assets |
+| `docs/` | Architecture docs, plans and generated Modulith docs |
+| `http/` | Ready-to-run HTTP request examples |
+| `scripts/` | Demo, benchmark and migration scripts |
+
+`docker-compose.yml` stays at the repository root so `docker compose up` works from there.
+
 ## Run
 
 ```bash
@@ -81,7 +95,7 @@ delivery; the delivery service returns `503` with a `ProblemDetail` instead of h
 
 ## Migration
 
-The migration plan is in `docs/monolith-to-microservices-plan.md`. The old monolith
+The migration plan is in `docs/architecture/monolith-to-microservices.md`. The old monolith
 (`vros-app`) and its shared domain/application/infrastructure modules have been removed.
 To copy data once from the old `vros` database, start the stack, then run:
 
