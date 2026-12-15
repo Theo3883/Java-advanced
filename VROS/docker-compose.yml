@@ -407,7 +407,7 @@ services:
 
   demo-ui:
     build:
-      context: docker/demo-ui
+      context: apps/demo-ui
       dockerfile: Dockerfile
     image: vros-demo-ui:local
     container_name: vros-demo-ui

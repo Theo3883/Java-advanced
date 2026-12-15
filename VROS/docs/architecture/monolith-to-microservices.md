@@ -397,7 +397,7 @@ Keep:
 - `vros-resilience-starter/`
 - `vros-test-support/`
 - the service modules
-- `docker/` and `demo-ui`
+- `deploy/`, `apps/demo-ui/`
 
 Update:
 
@@ -405,7 +405,7 @@ Update:
 - `deploy/app.Dockerfile` module list
 - `docker-compose.yml` (remove `vros-app`, add all services, update `demo-ui` dependencies)
 - `deploy/docker/init/` database creation scripts
-- `docker/demo-ui/nginx.conf` and dashboard text
+- `apps/demo-ui/nginx.conf` and dashboard text
 - `http/*.http` base URLs
 - `docs/architecture/microservices-resilience.md` and this plan
 - any scripts that start `vros-app`
