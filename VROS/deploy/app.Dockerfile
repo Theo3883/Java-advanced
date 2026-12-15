@@ -11,7 +11,7 @@ RUN test -n "$MODULE"
 COPY . .
 
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B -DskipTests -pl "${MODULE}" -am package
+    ./mvnw -B -DskipTests -pl "services/${MODULE}" -am package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
@@ -24,7 +24,7 @@ RUN apt-get update \
     && mkdir -p /app/data \
     && chown -R app:app /app
 
-COPY --from=build "/workspace/${MODULE}/target/${MODULE}-0.0.1-SNAPSHOT.jar" /app/app.jar
+COPY --from=build "/workspace/services/${MODULE}/target/${MODULE}-0.0.1-SNAPSHOT.jar" /app/app.jar
 
 USER app
 EXPOSE 8080
