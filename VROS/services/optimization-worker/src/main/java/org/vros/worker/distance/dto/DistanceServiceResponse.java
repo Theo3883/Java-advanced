@@ -1,4 +1,4 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 

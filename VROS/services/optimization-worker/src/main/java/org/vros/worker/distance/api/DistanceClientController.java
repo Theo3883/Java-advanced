@@ -1,4 +1,9 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.api;
+
+import org.vros.worker.distance.client.DistanceClient;
+import org.vros.worker.distance.dto.BurstResult;
+import org.vros.worker.distance.dto.DistanceClientStatus;
+import org.vros.worker.distance.dto.DistanceEstimate;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

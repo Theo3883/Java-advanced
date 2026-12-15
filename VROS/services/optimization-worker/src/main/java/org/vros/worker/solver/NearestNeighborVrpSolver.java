@@ -7,8 +7,8 @@ import org.vros.contracts.optimization.OptimizationResultEvent;
 import org.vros.contracts.optimization.RoutePlan;
 import org.vros.contracts.optimization.RouteStop;
 import org.vros.contracts.optimization.VehicleSpec;
-import org.vros.worker.distance.DistanceClient;
-import org.vros.worker.distance.DistanceServiceProperties;
+import org.vros.worker.distance.client.DistanceClient;
+import org.vros.worker.distance.config.DistanceServiceProperties;
 
 import java.time.Instant;
 import java.util.ArrayList;

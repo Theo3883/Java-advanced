@@ -1,4 +1,7 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.client;
+
+import org.vros.worker.distance.config.DistanceServiceProperties;
+import org.vros.worker.distance.dto.DistanceEstimate;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;

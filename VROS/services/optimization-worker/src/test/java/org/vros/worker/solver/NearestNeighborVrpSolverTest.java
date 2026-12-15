@@ -5,10 +5,10 @@ import org.vros.contracts.optimization.DeliverySpec;
 import org.vros.contracts.optimization.OptimizationRequestEvent;
 import org.vros.contracts.optimization.OptimizationResultEvent;
 import org.vros.contracts.optimization.VehicleSpec;
-import org.vros.worker.distance.DistanceClient;
-import org.vros.worker.distance.DistanceClientStatus;
-import org.vros.worker.distance.DistanceEstimate;
-import org.vros.worker.distance.DistanceServiceProperties;
+import org.vros.worker.distance.client.DistanceClient;
+import org.vros.worker.distance.dto.DistanceClientStatus;
+import org.vros.worker.distance.dto.DistanceEstimate;
+import org.vros.worker.distance.config.DistanceServiceProperties;
 
 import java.time.Instant;
 import java.util.List;

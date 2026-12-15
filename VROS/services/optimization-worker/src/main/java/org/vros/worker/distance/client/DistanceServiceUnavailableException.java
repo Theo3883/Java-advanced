@@ -1,4 +1,4 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.client;
 
 /**
  * Raised only when resilience is explicitly disabled: without the patterns the worker cannot

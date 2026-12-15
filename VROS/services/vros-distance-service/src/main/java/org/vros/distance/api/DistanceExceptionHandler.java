@@ -4,7 +4,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.vros.distance.DistanceFaultException;
+import org.vros.distance.domain.DistanceFaultException;
 
 import java.net.URI;
 import java.util.stream.Collectors;

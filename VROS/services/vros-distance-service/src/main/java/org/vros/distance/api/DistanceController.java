@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.vros.distance.FaultInjectionService;
-import org.vros.distance.FaultMode;
-import org.vros.distance.HaversineCalculator;
+import org.vros.distance.service.FaultInjectionService;
+import org.vros.distance.domain.FaultMode;
+import org.vros.distance.domain.HaversineCalculator;
 
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;

@@ -1,4 +1,6 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.api;
+
+import org.vros.worker.distance.client.DistanceServiceUnavailableException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

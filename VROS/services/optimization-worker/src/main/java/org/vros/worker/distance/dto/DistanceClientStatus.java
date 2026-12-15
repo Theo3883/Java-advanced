@@ -1,4 +1,6 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.dto;
+
+import org.vros.worker.distance.config.DistanceClientConfig;
 
 import java.util.List;
 

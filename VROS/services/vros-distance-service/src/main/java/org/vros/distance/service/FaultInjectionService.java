@@ -1,4 +1,7 @@
-package org.vros.distance;
+package org.vros.distance.service;
+
+import org.vros.distance.domain.DistanceFaultException;
+import org.vros.distance.domain.FaultMode;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

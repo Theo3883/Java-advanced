@@ -1,4 +1,7 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.client;
+
+import org.vros.worker.distance.dto.DistanceClientStatus;
+import org.vros.worker.distance.dto.DistanceEstimate;
 
 public interface DistanceClient {
 

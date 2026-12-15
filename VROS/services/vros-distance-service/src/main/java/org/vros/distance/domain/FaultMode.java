@@ -1,4 +1,4 @@
-package org.vros.distance;
+package org.vros.distance.domain;
 
 /**
  * Fault modes exposed by the service so the worker can be exercised deterministically.

@@ -1,4 +1,4 @@
-package org.vros.distance;
+package org.vros.distance.domain;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,4 +1,4 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.dto;
 
 import java.time.Instant;
 

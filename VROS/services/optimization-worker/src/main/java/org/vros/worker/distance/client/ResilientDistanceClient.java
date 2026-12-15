@@ -1,4 +1,11 @@
-package org.vros.worker.distance;
+package org.vros.worker.distance.client;
+
+import org.vros.worker.distance.config.DistanceClientConfig;
+import org.vros.worker.distance.config.DistanceServiceProperties;
+import org.vros.worker.distance.dto.CircuitTransition;
+import org.vros.worker.distance.dto.DistanceClientStatus;
+import org.vros.worker.distance.dto.DistanceEstimate;
+import org.vros.worker.distance.dto.DistanceServiceResponse;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.resilience4j.bulkhead.Bulkhead;

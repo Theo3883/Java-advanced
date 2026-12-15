@@ -1,6 +1,6 @@
 package org.vros.distance.api;
 
-import org.vros.distance.FaultMode;
+import org.vros.distance.domain.FaultMode;
 
 /**
  * Runtime fault configuration. {@code slowDelayMs} is optional; when omitted the configured

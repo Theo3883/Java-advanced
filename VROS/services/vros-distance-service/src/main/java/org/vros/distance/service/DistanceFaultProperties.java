@@ -1,4 +1,6 @@
-package org.vros.distance;
+package org.vros.distance.service;
+
+import org.vros.distance.domain.FaultMode;
 
 import lombok.Getter;
 import lombok.Setter;
