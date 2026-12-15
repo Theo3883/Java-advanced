@@ -1,0 +1,22 @@
+# Build output
+target/
+*.class
+*.log
+
+# Local service data
+data/
+
+# IDEs and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Python caches
+__pycache__/
+
+# Local environment files
+.env.local
+*.env.local
+
+# Generated documentation
+docs/modulith/
